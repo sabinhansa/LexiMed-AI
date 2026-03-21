@@ -36,3 +36,39 @@ Extrage datele importante pentru fișa pacientului.
     )
 
     return PatientVisit.model_validate_json(response.message.content)
+
+from src.prescription_schema import PrescriptionRomania
+
+PRESCRIPTION_SYSTEM_PROMPT = """
+Ești un asistent medical care extrage date pentru o rețetă medicală românească.
+
+Reguli:
+- Extrage DOAR informația spusă explicit.
+- Nu inventa CNP, CID, coduri de boală, procente, categorii sau zile dacă nu sunt menționate.
+- Dacă informația lipsește, lasă câmpul gol.
+- Toate câmpurile trebuie returnate în limba română.
+- Returnează exclusiv JSON valid conform schemei.
+"""
+
+def extract_prescription(transcript: str, model_name: str = "qwen3:8b") -> PrescriptionRomania:
+    schema = PrescriptionRomania.model_json_schema()
+
+    response = chat(
+        model=model_name,
+        messages=[
+            {"role": "system", "content": PRESCRIPTION_SYSTEM_PROMPT},
+            {
+                "role": "user",
+                "content": f"""
+Extrage datele necesare pentru completarea unei rețete medicale românești din transcriptul de mai jos.
+
+Transcript:
+{transcript}
+"""
+            },
+        ],
+        format=schema,
+        options={"temperature": 0},
+    )
+
+    return PrescriptionRomania.model_validate_json(response.message.content)

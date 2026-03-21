@@ -1,7 +1,9 @@
 import json
 import sys
 from pathlib import Path
+
 from src.pipeline import run_audio_pipeline, run_text_pipeline
+
 
 def main():
     if len(sys.argv) < 3:
@@ -29,13 +31,22 @@ def main():
     with open("outputs/structured.json", "w", encoding="utf-8") as f:
         json.dump(result["structured"], f, ensure_ascii=False, indent=2)
 
+    with open("outputs/prescription.json", "w", encoding="utf-8") as f:
+        json.dump(result["prescription"], f, ensure_ascii=False, indent=2)
+
     with open("outputs/patient_sheet.md", "w", encoding="utf-8") as f:
         f.write(result["patient_sheet"])
+
+    with open("outputs/prescription.html", "w", encoding="utf-8") as f:
+        f.write(result["prescription_html"])
 
     print("Done.")
     print("- outputs/transcript.txt")
     print("- outputs/structured.json")
+    print("- outputs/prescription.json")
     print("- outputs/patient_sheet.md")
+    print("- outputs/prescription.html")
+
 
 if __name__ == "__main__":
     main()

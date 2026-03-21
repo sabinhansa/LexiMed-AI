@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <title>Rețetă medicală</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: black;
+      margin: 20px;
+    }
+    .box, .cell, table {
+      border: 1px solid black;
+      border-collapse: collapse;
+    }
+    .section {
+      margin-bottom: 8px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .label {
+      font-weight: bold;
+    }
+    .inline-box {
+      display: inline-block;
+      min-width: 120px;
+      border: 1px solid black;
+      padding: 2px 6px;
+      min-height: 18px;
+    }
+    .tiny-box {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 1px solid black;
+      text-align: center;
+      line-height: 18px;
+      margin-right: 2px;
+    }
+    table {
+      width: 100%;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid black;
+      padding: 4px;
+      vertical-align: top;
+    }
+    th {
+      background: white;
+      font-weight: bold;
+      text-align: center;
+    }
+    .small {
+      font-size: 11px;
+    }
+    .header-line {
+      border-top: 2px solid black;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="section row">
+    <div>
+      <span class="label">CAS - Contract / convenție:</span>
+      <span class="inline-box">{{ casa_asigurari }}</span>
+    </div>
+    <div>
+      <span class="label">Nr. decizie:</span>
+      <span class="inline-box">{{ nr_decizie }}</span>
+    </div>
+  </div>
+
+  <div class="header-line"></div>
+
+  <div class="section">
+    <div class="label">2. Asigurat</div>
+    <div class="row">
+      <div><span class="label">Tip:</span> <span class="inline-box">{{ asigurat.tip_asigurat }}</span></div>
+      <div><span class="label">Vârstă:</span> <span class="inline-box">{{ asigurat.varsta if asigurat.varsta is not none else "" }}</span></div>
+      <div><span class="label">Data nașterii:</span> <span class="inline-box">{{ asigurat.data_nasterii }}</span></div>
+    </div>
+
+    <div class="row" style="margin-top:6px;">
+      <div><span class="label">Nume:</span> <span class="inline-box">{{ asigurat.nume }}</span></div>
+      <div><span class="label">Prenume:</span> <span class="inline-box">{{ asigurat.prenume }}</span></div>
+    </div>
+
+    <div class="row" style="margin-top:6px;">
+      <div style="flex:2;"><span class="label">CID:</span> <span class="inline-box" style="width:100%;">{{ asigurat.cid }}</span></div>
+      <div><span class="label">Sex:</span> <span class="inline-box">{{ asigurat.sex }}</span></div>
+      <div><span class="label">Cetățenie:</span> <span class="inline-box">{{ asigurat.cetatenie }}</span></div>
+    </div>
+
+    <div class="row" style="margin-top:6px;">
+      <div style="flex:1;"><span class="label">CE:</span> <span class="inline-box">{{ asigurat.ce }}</span></div>
+      <div style="flex:1;"><span class="label">PASS:</span> <span class="inline-box">{{ asigurat.pass_field }}</span></div>
+    </div>
+  </div>
+
+  <div class="header-line"></div>
+
+  <div class="section">
+    <span class="label">3. Diagnostic / Cod Dg.:</span>
+    <span class="inline-box" style="width:300px;">{{ coduri_diagnostic | join(", ") }}</span>
+  </div>
+
+  <div class="header-line"></div>
+
+  <div class="section row">
+    <div>
+      <span class="label">4. Data prescriere:</span>
+      <span class="inline-box">{{ data_prescriere }}</span>
+    </div>
+    <div>
+      <span class="label">Număr zile prescriere:</span>
+      <span class="inline-box">{{ numar_zile_prescriere }}</span>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40px;">Nr. crt.</th>
+        <th style="width:90px;">Cod boală</th>
+        <th style="width:70px;">Tip dg.</th>
+        <th>Denumire comună internațională / Denumire comercială / F.F. / Concentrație</th>
+        <th style="width:100px;">D.S.</th>
+        <th style="width:100px;">Cantitate (UT)</th>
+        <th style="width:80px;">% preț ref.</th>
+        <th style="width:80px;">U/A</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in medicamente %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ item.cod_boala }}</td>
+        <td>{{ item.tip_dg }}</td>
+        <td>{{ item.denumire }}</td>
+        <td>{{ item.ds }}</td>
+        <td>{{ item.cantitate }}</td>
+        <td>{{ item.procent }}</td>
+        <td>{{ item.ua }}</td>
+      </tr>
+      {% endfor %}
+
+      {% for _ in range(6 - medicamente|length if medicamente|length < 6 else 0) %}
+      <tr>
+        <td>&nbsp;</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</body>
+</html>

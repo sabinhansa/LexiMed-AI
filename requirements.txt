@@ -1,9 +1,39 @@
+# UI
 streamlit
+
+# Speech to Text
 faster-whisper
-pydantic
-requests
-python-dotenv
-jinja2
+soundfile
+ffmpeg-python
+
+# ML / NLP
+torch
+torchaudio
+transformers
 datasets[audio]
 evaluate
-soundfile
+
+# Data validation
+pydantic
+
+# API / HTTP
+requests
+
+# Env variables
+python-dotenv
+
+# Templates (report generation)
+jinja2
+
+# Utilities
+numpy
+pandas
+tqdm
+
+# JSON handling
+orjson
+
+# Optional (useful for local inference)
+accelerate
+sentencepiece
+weasyprint
