@@ -1,0 +1,63 @@
+# Fișă pacient
+
+**Nume:** {{ patient_name }}
+**Vârstă:** {{ age }}
+**Sex:** {{ sex }}
+
+## Motiv prezentare
+{{ chief_complaint }}
+
+## Simptome
+{% for item in symptoms %}
+- {{ item }}
+{% endfor %}
+
+## Durată
+{{ duration }}
+
+## Istoric medical
+{% for item in medical_history %}
+- {{ item }}
+{% endfor %}
+
+## Medicație curentă
+{% for med in current_medication %}
+- {{ med.name }} | doză: {{ med.dose }} | frecvență: {{ med.frequency }} | durată: {{ med.duration }}
+{% endfor %}
+
+## Alergii
+{% for item in allergies %}
+- {{ item }}
+{% endfor %}
+
+## Semne vitale
+{% for key, value in vitals.items() %}
+- {{ key }}: {{ value }}
+{% endfor %}
+
+## Diagnostice suspectate
+{% for item in suspected_diagnoses %}
+- {{ item }}
+{% endfor %}
+
+## Investigații recomandate
+{% for item in investigations %}
+- {{ item }}
+{% endfor %}
+
+## Trimitere
+- Specialitate: {{ referral.specialty }}
+- Motiv: {{ referral.reason }}
+
+## Follow-up
+{{ follow_up }}
+
+## Red flags
+{% for item in red_flags %}
+- {{ item }}
+{% endfor %}
+
+## Fragmente suport
+{% for item in evidence_spans %}
+- {{ item }}
+{% endfor %}

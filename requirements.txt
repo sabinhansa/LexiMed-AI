@@ -1,0 +1,9 @@
+streamlit
+faster-whisper
+pydantic
+requests
+python-dotenv
+jinja2
+datasets[audio]
+evaluate
+soundfile

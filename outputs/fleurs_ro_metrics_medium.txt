@@ -1,0 +1,5 @@
+wer=0.055405
+num_samples=50
+dataset=google/fleurs
+config=ro_ro
+model=turbo

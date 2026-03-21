@@ -1,0 +1,42 @@
+{
+  "patient_name": "",
+  "age": null,
+  "sex": "",
+  "chief_complaint": "",
+  "symptoms": [
+    "dureri de spate",
+    "dureri abdominale",
+    "dureri de suflet",
+    "foame",
+    "stare de rău"
+  ],
+  "duration": "3 luni (dureri de spate)",
+  "medical_history": [
+    "paracitam (paracetamol) - 7 luni"
+  ],
+  "current_medication": [
+    {
+      "name": "paracitam",
+      "dose": "",
+      "frequency": "",
+      "duration": "7 luni"
+    }
+  ],
+  "allergies": [],
+  "vitals": {},
+  "suspected_diagnoses": [],
+  "investigations": [],
+  "referral": {
+    "specialty": "",
+    "reason": ""
+  },
+  "follow_up": "",
+  "red_flags": [
+    "incapacitatea de a se mișca din pat",
+    "dureri multiple (spate, abdomen, suflet)"
+  ],
+  "evidence_spans": [
+    "dependență de nicotină",
+    "necesitatea consumului de melatonină pentru somn"
+  ]
+}
