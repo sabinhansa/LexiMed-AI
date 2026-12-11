@@ -1,0 +1,11 @@
+{% extends "acts/_base.html.j2" %}
+{% block body %}
+{% from "acts/_macros.html.j2" import field, box, cnp_boxes %}
+{% set a = r.acte.adeverinta_medicala %}
+<div class="field"><span class="l">Se adeverește că</span> <b>{{ patient_name or "______________________" }}</b>,
+  născut(ă) la {{ p.data_nasterii or "__________" }}, CNP {{ cnp_boxes(p.cnp) }}, domiciliat(ă) în {{ p.adresa or "______________________" }}</div>
+{{ field("", "Constatări", a.constatari) }}
+{{ field("", "Concluzie", a.concluzie) }}
+{{ field("", "Recomandări", a.recomandari) }}
+<div class="field">Se eliberează prezenta spre a-i servi la: <b>{{ a.scop or "______________________" }}</b></div>
+{% endblock %}

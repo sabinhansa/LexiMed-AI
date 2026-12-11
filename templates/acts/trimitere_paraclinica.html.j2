@@ -1,0 +1,22 @@
+{% extends "acts/_base.html.j2" %}
+{% block body %}
+{% from "acts/_macros.html.j2" import field, box, cnp_boxes %}
+{% set a = r.acte.trimitere_paraclinica %}
+<div class="field"><span class="n">1.</span><span class="l">Unitate medicală</span>
+  <div class="v">{{ [doctor.unitate, doctor.cui and "CUI " ~ doctor.cui]|select|join(" · ") }}</div>
+  <div>{{ box(a.urgenta) }} Urgență &nbsp; {{ box(not a.urgenta) }} Curente</div>
+</div>
+<div class="field"><span class="n">2.</span><span class="l">Date asigurat</span>
+  <div class="v">{{ patient_name }} · {{ doctor.casa_asigurari }}</div>
+  <div>CNP/CID {{ cnp_boxes(p.cnp) }}</div>
+</div>
+<div class="row">
+  {{ field(3, "Diagnostic", a.diagnostic) }}
+  {{ field("", "Cod diagnostic", a.cod_diagnostic) }}
+</div>
+<div class="field"><span class="n">4.</span><span class="l">Investigații recomandate</span>
+<table><thead><tr><th style="width:40px">Nr.</th><th style="width:90px">Cod</th><th>Denumire</th></tr></thead><tbody>
+{% for inv in a.investigatii %}<tr><td>{{ loop.index }}</td><td></td><td>{{ inv | upper }}</td></tr>{% endfor %}
+{% for _ in range(15 - a.investigatii|length if a.investigatii|length < 15 else 0) %}<tr><td>&nbsp;</td><td></td><td></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

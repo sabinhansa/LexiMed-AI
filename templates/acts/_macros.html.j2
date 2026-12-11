@@ -1,0 +1,3 @@
+{% macro box(on) %}<span class="box">{{ "X" if on else "" }}</span>{% endmacro %}
+{% macro cnp_boxes(cnp) %}<span class="digits">{% for i in range(13) %}<span class="box">{{ cnp[i] if cnp|length > i else "" }}</span>{% endfor %}</span>{% endmacro %}
+{% macro field(n, label, value) %}<div class="field">{% if n %}<span class="n">{{ n }}.</span>{% endif %}<span class="l">{{ label }}</span><div class="v">{{ value }}</div></div>{% endmacro %}

@@ -2,7 +2,10 @@
 # Evaluation-only packages (torch, datasets, jiwer, ...) live in
 # requirements-eval.txt so the Mac install stays small.
 
-# UI
+# UI: web app (server.py) and the older Streamlit page (app.py)
+fastapi
+uvicorn
+python-multipart
 streamlit
 
 # Speech to text (CTranslate2 ships native wheels for Apple Silicon)

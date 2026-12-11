@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LexiMed</title>
+<meta name="claude:search" content="LexiMed is a calm consultation recorder for family doctors. One large button records the visit, then the app writes the consultation sheet, prescription, referrals and certificates the doctor dictated, and files them under the patient's history. Large type, big buttons, a patient list on the left and printable documents that open from their cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand" aria-label="LexiMed">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="var(--blue)"/><path d="M16 9v14M9 16h14" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>
+    <span>LexiMed</span>
+  </div>
+  <div id="demoNote" class="demo-note" hidden>Previzualizare cu pacienți de probă</div>
+  <div class="top-actions">
+    <button id="usageBtn" class="pill" type="button" aria-haspopup="dialog" aria-expanded="false">
+      <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" class="ring-bg"/><circle cx="18" cy="18" r="14" class="ring-fg" id="usageRing"/></svg>
+      <span><b>Codex</b> <span id="usageText">…</span></span>
+    </button>
+    <div class="switch-wrap">
+      <span id="sizeLabel">Text mărit</span>
+      <button id="sizeSwitch" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="sizeLabel"><i class="knob"></i></button>
+    </div>
+    <button id="settingsBtn" class="icon-btn" type="button" aria-label="Setări" aria-haspopup="dialog" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="side" aria-label="Pacienți">
+    <button id="newBtn" class="btn primary block" type="button"><i class="dot"></i>Consultație nouă</button>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Caută pacient: nume sau CNP" autocomplete="off" aria-label="Caută pacient">
+    </label>
+    <h2 class="side-h">Pacienți <span id="pcount"></span></h2>
+    <ul id="plist" class="plist"></ul>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<div id="scrim" class="scrim" hidden></div>
+<div id="layer"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

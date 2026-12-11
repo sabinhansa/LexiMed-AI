@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>{{ title }} · {{ patient_name }}</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 12.5px; color: #000; margin: 18px; line-height: 1.45; }
+  h1 { font-size: 17px; text-align: center; margin: 6px 0 2px; letter-spacing: .02em; }
+  .basis { text-align: center; font-size: 10.5px; margin-bottom: 12px; }
+  .head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 10px; font-size: 11.5px; }
+  .field { border: 1px solid #000; padding: 5px 8px; margin: 0 0 6px; break-inside: avoid; }
+  .field .n { font-weight: bold; margin-right: 6px; }
+  .field .l { font-weight: bold; }
+  .v { white-space: pre-wrap; min-height: 15px; }
+  .v:empty::after { content: "\00a0"; }
+  .row { display: flex; gap: 6px; }
+  .row > .field { flex: 1; }
+  .box { display: inline-block; width: 14px; height: 14px; border: 1px solid #000; text-align: center; line-height: 14px; font-size: 11px; vertical-align: -2px; margin-right: 3px; }
+  .digits .box { margin-right: 1px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  th, td { border: 1px solid #000; padding: 4px; text-align: left; vertical-align: top; }
+  th { font-size: 11px; }
+  .sign { display: flex; justify-content: space-between; margin-top: 22px; }
+  .sign div { width: 45%; border-top: 1px dotted #000; padding-top: 4px; font-size: 11px; }
+  .note { font-size: 10px; color: #333; margin-top: 14px; border-top: 1px solid #999; padding-top: 6px; }
+</style>
+</head>
+<body>
+<div class="head">
+  <div>
+    <b>{{ doctor.unitate or "Unitate medicală" }}</b><br>
+    {{ doctor.adresa_unitate }}{% if doctor.cui %}<br>CUI {{ doctor.cui }}{% endif %}
+  </div>
+  <div style="text-align:right">
+    {{ doctor.casa_asigurari }}{% if doctor.nr_contract %}<br>Contract/convenție nr. {{ doctor.nr_contract }}{% endif %}
+    <br>Data: {{ date }}
+  </div>
+</div>
+<h1>{{ title }}</h1>
+{% if basis %}<div class="basis">{{ basis }}</div>{% endif %}
+{% block body %}{% endblock %}
+<div class="sign">
+  <div>Data: {{ date }}</div>
+  <div>Semnătura și parafa medicului<br>{{ doctor.nume_medic }}{% if doctor.cod_parafa %} · cod parafă {{ doctor.cod_parafa }}{% endif %}</div>
+</div>
+<div class="note">Generat de LexiMed din consultația din {{ date }}. Câmpurile goale nu au fost rostite în consultație și se completează de medic. Verificați actul înainte de semnare.</div>
+</body>
+</html>
