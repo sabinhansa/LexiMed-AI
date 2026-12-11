@@ -1,5 +1,7 @@
-import json
 from ollama import chat
+
+from src import config
+from src.prescription_schema import PrescriptionRomania
 from src.schemas import PatientVisit
 
 
@@ -15,7 +17,7 @@ Reguli:
 """
 
 
-def extract_visit(transcript: str, model_name: str = "qwen3:8b") -> PatientVisit:
+def extract_visit(transcript: str, model_name: str = config.LLM_MODEL) -> PatientVisit:
     schema = PatientVisit.model_json_schema()
 
     user_prompt = f"""
@@ -37,7 +39,6 @@ Extrage datele importante pentru fișa pacientului.
 
     return PatientVisit.model_validate_json(response.message.content)
 
-from src.prescription_schema import PrescriptionRomania
 
 PRESCRIPTION_SYSTEM_PROMPT = """
 Ești un asistent medical care extrage date pentru o rețetă medicală românească.
@@ -50,7 +51,7 @@ Reguli:
 - Returnează exclusiv JSON valid conform schemei.
 """
 
-def extract_prescription(transcript: str, model_name: str = "qwen3:8b") -> PrescriptionRomania:
+def extract_prescription(transcript: str, model_name: str = config.LLM_MODEL) -> PrescriptionRomania:
     schema = PrescriptionRomania.model_json_schema()
 
     response = chat(
