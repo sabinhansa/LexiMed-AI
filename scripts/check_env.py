@@ -26,7 +26,7 @@ def main() -> int:
     if config.IS_MAC and machine != "arm64" and "arm64" in platform.version().lower():
         report(WARN, "architecture", "x86_64 Python on Apple Silicon (Rosetta); install arm64 Miniforge")
 
-    for mod in ["streamlit", "faster_whisper", "ctranslate2", "ollama", "pydantic", "jinja2"]:
+    for mod in ["fastapi", "uvicorn", "multipart", "streamlit", "faster_whisper", "ctranslate2", "ollama", "pydantic", "jinja2"]:
         try:
             m = __import__(mod)
             report(OK, mod, getattr(m, "__version__", ""))

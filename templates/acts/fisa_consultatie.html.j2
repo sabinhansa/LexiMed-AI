@@ -1,0 +1,16 @@
+{% extends "acts/_base.html.j2" %}
+{% block body %}
+{% from "acts/_macros.html.j2" import field, box, cnp_boxes %}
+<div class="row">
+  {{ field("", "Pacient", patient_name) }}
+  {{ field("", "CNP", p.cnp) }}
+  {{ field("", "Vârstă / sex", (p.varsta ~ " " ~ p.sex)|trim) }}
+</div>
+{{ field("", "Rezumatul consultației", r.rezumat) }}
+{{ field("", "Relatat de pacient", r.relatat_de_pacient | join("\n")) }}
+{{ field("", "Constatările medicului", r.constatari_medic | join("\n")) }}
+{{ field("", "Diagnostic (cum l-a formulat medicul)", r.diagnostic_medic) }}
+{{ field("", "Tratament", r.tratament | join("\n")) }}
+{{ field("", "Recomandări", r.recomandari | join("\n")) }}
+{{ field("", "Control", r.control) }}
+{% endblock %}

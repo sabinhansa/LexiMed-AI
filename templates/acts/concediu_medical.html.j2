@@ -1,0 +1,24 @@
+{% extends "acts/_base.html.j2" %}
+{% block body %}
+{% from "acts/_macros.html.j2" import field, box, cnp_boxes %}
+{% set a = r.acte.concediu_medical %}
+<div class="field">{{ box(a.initial) }} <b>3.</b> Inițial &nbsp; {{ box(not a.initial) }} În continuare &nbsp;&nbsp; <b>4.</b> Seria/nr. certificat inițial: ____________</div>
+<div class="row">
+  {{ field(5, "Valabil pentru luna", month) }}
+  {{ field(6, "Cod indemnizație", cod ~ (" – " ~ cod_text if cod_text else "")) }}
+</div>
+{{ field(7, "Casa de asigurări", doctor.casa_asigurari) }}
+<div class="field"><span class="n">8–9.</span><span class="l">Nume, prenume · CNP</span>
+  <div class="v">{{ patient_name }}</div>{{ cnp_boxes(p.cnp) }}</div>
+{{ field(10, "Domiciliu", p.adresa) }}
+<div class="row">
+  {{ field(14, "Data acordării", date) }}
+  {{ field(15, "Nr. zile", a.numar_zile) }}
+  {{ field(16, "De la – până la", (a.de_la ~ " – " ~ a.pana_la) if (a.de_la or a.pana_la) else "") }}
+</div>
+<div class="row">
+  {{ field(17, "Diagnostic", a.diagnostic) }}
+  {{ field("", "Cod diagnostic", a.cod_diagnostic) }}
+</div>
+{{ field("18–19, 22", "Unitate · convenție CAS · CUI", [doctor.unitate, doctor.nr_contract, doctor.cui]|select|join(" · ")) }}
+{% endblock %}

@@ -48,11 +48,30 @@ Every line should say `ok`. The script tells you what to fix if one does not.
 
 ### 4. Run it
 
-Web app (opens http://localhost:8501):
+Web app (opens http://127.0.0.1:8000 in your browser):
 
 ```bash
 scripts/mac.sh app
 ```
+
+The first time, Safari or Chrome asks for the microphone: allow it for
+`127.0.0.1`. Then:
+
+1. Press the red button. Recording starts at once.
+2. Talk with the patient as usual. Say the acts out loud as you give them
+   ("vă dau rețetă", "vă trimit la cardiologie", "concediu medical 3 zile").
+3. Press **Încheie consultația**. The recording is saved, transcribed with
+   Whisper and sent to Codex, which writes down only what was said: a short
+   neutral summary, the consultation sheet and every act you asked for. It
+   never adds opinions, diagnoses or corrections; empty fields stay empty.
+4. The patient is found by CNP or name, or created, and the consultation and
+   its documents are saved in their history. Open any document and press
+   **Tipărește**.
+
+Fill in your cabinet details once under the gear icon: they go on every act.
+`scripts/mac.sh dev` does the same and reloads the page whenever a file in
+`web/` changes, so you can watch interface edits live. The old Streamlit page
+is still there as `scripts/mac.sh classic`.
 
 Command line:
 
@@ -78,7 +97,7 @@ conda env create -f env.yml
 conda activate leximed
 export DYLD_FALLBACK_LIBRARY_PATH="$CONDA_PREFIX/lib:/opt/homebrew/lib:/usr/local/lib:/usr/lib"
 ollama pull qwen3:8b
-streamlit run app.py                 # or: python main.py text <file>
+python server.py                     # or: python main.py text <file>
 ```
 
 The `DYLD_FALLBACK_LIBRARY_PATH` line is what lets WeasyPrint find Pango on
@@ -144,7 +163,14 @@ python eval.py
 ## Project layout
 
 ```
-app.py                  Streamlit UI
+server.py               web app: API + web/ (the main UI)
+web/                    the interface: index.html, app.css, app.js (no build step)
+src/consult.py          one consultation: audio → transcript → Codex → documents
+src/consult_schema.py   what Codex fills in one call (summary, patient, acts)
+src/consult_prompts.py  the scribe prompt: only what was said, no opinions
+src/acts.py             renders the Romanian acts from templates/acts/
+src/store.py            patient history saved under data/ as JSON
+app.py                  older Streamlit UI
 main.py                 command-line entry point
 eval.py                 Whisper WER benchmark
 src/config.py           paths and settings (env vars / .env)

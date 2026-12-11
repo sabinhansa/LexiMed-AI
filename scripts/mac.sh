@@ -3,7 +3,9 @@
 #
 #   scripts/mac.sh setup            create/update the conda env, pull the LLM
 #   scripts/mac.sh check            check that everything is installed
-#   scripts/mac.sh app              start the Streamlit app
+#   scripts/mac.sh app              start LexiMed (opens http://127.0.0.1:8000)
+#   scripts/mac.sh dev              same, and the page reloads when web/ changes
+#   scripts/mac.sh classic          the old Streamlit page
 #   scripts/mac.sh cli <args...>    run main.py, e.g. cli text data/text/x.txt
 #
 # Settings (optional, also readable from .env):
@@ -81,7 +83,9 @@ cmd_setup() {
 case "${1:-}" in
   setup) cmd_setup ;;
   check) shift; run_in_env scripts/check_env.py "$@" ;;
-  app)   shift; find_conda; p="$(env_prefix)"; [ -n "$p" ] || die "run setup first"
+  app)   shift; run_in_env server.py "$@" ;;
+  dev)   shift; export LEXIMED_DEV=1; run_in_env server.py "$@" ;;
+  classic) shift; find_conda; p="$(env_prefix)"; [ -n "$p" ] || die "run setup first"
          lib_paths "$p"; exec "$p/bin/python" -m streamlit run app.py "$@" ;;
   cli)   shift; run_in_env main.py "$@" ;;
   *) sed -n '2,12p' "$0"; exit 1 ;;

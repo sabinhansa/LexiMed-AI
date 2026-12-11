@@ -1,0 +1,20 @@
+{% extends "acts/_base.html.j2" %}
+{% block body %}
+{% from "acts/_macros.html.j2" import field, box, cnp_boxes %}
+{% set a = r.acte.trimitere_clinica %}
+{{ field(1, "Către specialitatea clinică", a.specialitate ~ (" – internare" if a.internare else "")) }}
+{{ field(2, "Unitate medicală", [doctor.unitate, doctor.cui and "CUI " ~ doctor.cui, doctor.nr_contract and "Contract " ~ doctor.nr_contract]|select|join(" · ")) }}
+<div class="field"><span class="n">3.</span><span class="l">Date pacient</span>
+  <div class="v">{{ patient_name }}{% if p.adresa %} · {{ p.adresa }}{% endif %}</div>
+  <div>CNP/CID {{ cnp_boxes(p.cnp) }}</div>
+</div>
+<div class="row">
+  {{ field(4, "Diagnostic prezumtiv", a.diagnostic_prezumtiv) }}
+  {{ field("", "Cod diagnostic", a.cod_diagnostic) }}
+</div>
+{{ field(5, "Alte diagnostice cunoscute", "") }}
+{{ field(6, "Motivul trimiterii", a.motiv) }}
+{{ field(7, "Investigații și tratamente efectuate", a.investigatii_tratamente_efectuate) }}
+{{ field(8, "Număr de consultații în episod", "") }}
+<div class="field"><span class="l">Accident de muncă / boală profesională / daune:</span> {{ box(false) }}1 {{ box(false) }}2 {{ box(false) }}3</div>
+{% endblock %}
