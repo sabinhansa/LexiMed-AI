@@ -9,7 +9,7 @@ streamlit
 faster-whisper
 soundfile
 
-# Local LLM
+# Local LLM fallback (Codex CLI is the primary backend, installed separately)
 ollama
 
 # Data validation

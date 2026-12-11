@@ -46,6 +46,20 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         report(BAD, "weasyprint", str(exc).splitlines()[0])
 
+    codex = shutil.which("codex")
+    if not codex:
+        report(WARN, "codex", "not installed (brew install codex, then codex login); Ollama will be used")
+    else:
+        import subprocess
+
+        try:
+            st = subprocess.run([codex, "login", "status"], capture_output=True, text=True, timeout=20)
+            out = (st.stdout + st.stderr).strip().splitlines()
+            report(OK if st.returncode == 0 else WARN, "codex",
+                   (out[-1] if out else "") if st.returncode == 0 else "not logged in: run `codex login`")
+        except Exception as exc:  # noqa: BLE001
+            report(WARN, "codex", f"could not check login ({exc.__class__.__name__})")
+
     try:
         import ollama
 

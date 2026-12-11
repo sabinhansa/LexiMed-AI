@@ -2,7 +2,8 @@
 
 LexiMed turns a recorded doctor–patient consultation (Romanian) into structured
 paperwork: a transcript (faster-whisper), a patient sheet and a Romanian
-prescription (extracted by a local LLM through Ollama), rendered to Markdown,
+prescription (extracted by Codex through `codex exec --output-schema`, with a
+local Ollama model as fallback), rendered to Markdown,
 HTML and PDF (WeasyPrint).
 
 ## Running on a Mac
@@ -17,7 +18,9 @@ You need [Homebrew](https://brew.sh). Then, in a normal (not Rosetta) Terminal:
 ```bash
 brew install --cask miniforge   # conda, native arm64
 conda init zsh                  # then close and reopen Terminal
-brew install ollama             # or download the app from https://ollama.com
+brew install codex              # or: npm i -g @openai/codex
+codex login                     # signs in with your ChatGPT/OpenAI account
+brew install ollama             # fallback; or download the app from https://ollama.com
 ```
 
 ffmpeg and Pango (the library WeasyPrint needs for PDFs) are installed inside
@@ -87,12 +90,24 @@ Set these in your shell or in a `.env` file in the project root:
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `LEXIMED_LLM_MODEL` | `qwen3:8b` | Ollama model for extraction |
+| `LEXIMED_LLM_BACKEND` | `auto` | `auto` (Codex, Ollama if Codex fails), `codex` or `ollama` |
+| `LEXIMED_CODEX_MODEL` | from `~/.codex/config.toml` | Codex model, e.g. `gpt-5.5` |
+| `LEXIMED_CODEX_EFFORT` | Codex default | Reasoning effort: `minimal`, `low`, `medium`, `high` |
+| `LEXIMED_CODEX_KEEP_SESSIONS` | off | `1` keeps LexiMed's Codex runs in `~/.codex/sessions` (off: runs are `--ephemeral`, so transcripts are not stored there) |
+| `LEXIMED_LLM_MODEL` | `qwen3:8b` | Ollama model for extraction (fallback) |
 | `LEXIMED_WHISPER_MODEL` | `turbo` | Whisper size: `tiny`, `base`, `small`, `medium`, `large-v3`, `turbo` |
 | `LEXIMED_WHISPER_DEVICE` | `cpu` | `cpu` on a Mac (see below); `cuda` on an NVIDIA machine |
 | `LEXIMED_WHISPER_COMPUTE_TYPE` | `int8` | `int8` is fastest on a Mac CPU |
 | `LEXIMED_WHISPER_THREADS` | all cores minus 2 | CPU threads for Whisper |
 | `OLLAMA_HOST` | `http://127.0.0.1:11434` | Where Ollama is running |
+
+The web app's sidebar has the same backend choice, plus a **Codex usage**
+panel. It reads `~/.codex/sessions` on this Mac (or `$CODEX_HOME/sessions`):
+your plan's 5-hour and weekly limits with reset times, and tokens per day
+across every Codex session. It also counts the tokens LexiMed itself spent,
+logged in `data/codex_usage.jsonl`. Nothing leaves the machine. On the
+command line: `python main.py text data/text/discutie1.txt --backend codex
+--codex-model gpt-5.5`.
 
 faster-whisper runs on CTranslate2, which has no Metal (GPU) backend, so on a
 Mac transcription always runs on the CPU. If it is too slow for you, try
@@ -103,6 +118,9 @@ Mac transcription always runs on the CPU. If it is too slow for you, try
 - **"WeasyPrint could not import some external libraries"**: start the app
   with `scripts/mac.sh`, or export `DYLD_FALLBACK_LIBRARY_PATH` as shown above.
   If Pango is missing, run `conda install -n leximed -c conda-forge pango`.
+- **"codex exec a eșuat" / falls back to Ollama**: run `codex login` (or
+  `codex login status`), and check that you have not hit the limits shown in
+  the sidebar.
 - **Ollama connection error**: open the Ollama app (or run `ollama serve`) and
   check `ollama list` shows your model.
 - **Very slow transcription / "Rosetta" warning**: your conda is the Intel
@@ -131,7 +149,12 @@ main.py                 command-line entry point
 eval.py                 Whisper WER benchmark
 src/config.py           paths and settings (env vars / .env)
 src/transcribe.py       faster-whisper wrapper (model cached between runs)
-src/extract_ollama.py   LLM extraction into Pydantic schemas
+src/extract.py          backend choice (Codex first, Ollama fallback)
+src/codex_backend.py    codex exec with strict schemas from the Pydantic models
+src/codex_usage.py      Codex limits and token usage from ~/.codex/sessions
+src/ui_codex.py         Streamlit sidebar: model settings and Codex usage
+src/extract_ollama.py   Ollama extraction (fallback)
+src/prompts.py          extraction prompts
 src/pipeline.py         audio/text → transcript → structured data → documents
 src/pdf_export.py       HTML → PDF with WeasyPrint
 templates/              Jinja templates for the patient sheet and prescription
