@@ -87,6 +87,21 @@ already exist; delete `data/` to start clean.
 `web/` changes, so you can watch interface edits live. The old Streamlit page
 is still there as `scripts/mac.sh classic`.
 
+### LexiMed.app (Dock icon)
+
+```bash
+scripts/mac.sh bundle            # writes ~/Applications/LexiMed.app
+```
+
+Open LexiMed from Launchpad or Finder, or drag it to the Dock. It starts the
+server from this folder and opens the page; if LexiMed is already running it just
+opens the page. Quit it from the Dock. Server output goes to
+`~/Library/Logs/LexiMed.log`. Run `bundle` again if you move this folder.
+
+The icon lives in `web/icons/app-icon.svg`. After changing it, rebuild the PNG and
+`.icns` files with `node scripts/make_icons.cjs` (needs Node and Playwright).
+The other icon ideas are in `docs/icons/concepts/`.
+
 Command line:
 
 ```bash

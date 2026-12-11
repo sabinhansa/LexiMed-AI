@@ -6,6 +6,7 @@
 #   scripts/mac.sh app              start LexiMed (opens http://127.0.0.1:8000)
 #   scripts/mac.sh dev              same, and the page reloads when web/ changes
 #   scripts/mac.sh classic          the old Streamlit page
+#   scripts/mac.sh bundle [dir]     make LexiMed.app (default ~/Applications) to start from Dock/Launchpad
 #   scripts/mac.sh cli <args...>    run main.py, e.g. cli text data/text/x.txt
 #
 # Settings (optional, also readable from .env):
@@ -80,6 +81,47 @@ cmd_setup() {
   echo ">> Done. Next: scripts/mac.sh check, then scripts/mac.sh app"
 }
 
+# A double-clickable LexiMed.app with the app icon. It starts the server from this
+# checkout (or just opens the page if it is already running). Quit it from the Dock.
+cmd_bundle() {
+  local dest="${1:-$HOME/Applications}"
+  local app="$dest/LexiMed.app"
+  local port="${LEXIMED_PORT:-8000}"
+  echo ">> Building $app"
+  rm -rf "$app"
+  mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+  cp "$ROOT/assets/macos/LexiMed.icns" "$app/Contents/Resources/LexiMed.icns"
+  cat > "$app/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>LexiMed</string>
+  <key>CFBundleDisplayName</key><string>LexiMed</string>
+  <key>CFBundleIdentifier</key><string>local.leximed.app</string>
+  <key>CFBundleVersion</key><string>1.0</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleExecutable</key><string>LexiMed</string>
+  <key>CFBundleIconFile</key><string>LexiMed</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>LexiMed records the consultation.</string>
+</dict></plist>
+PLIST
+  cat > "$app/Contents/MacOS/LexiMed" <<LAUNCH
+#!/bin/bash
+# Started from Finder the PATH is bare: add Homebrew so Ollama and conda are found.
+export PATH="/opt/homebrew/bin:/usr/local/bin:\$PATH"
+URL="http://127.0.0.1:$port"
+if curl -fsS -o /dev/null "\$URL/"; then open "\$URL"; exit 0; fi
+mkdir -p "\$HOME/Library/Logs"
+exec "$ROOT/scripts/mac.sh" app >> "\$HOME/Library/Logs/LexiMed.log" 2>&1
+LAUNCH
+  chmod +x "$app/Contents/MacOS/LexiMed"
+  touch "$app"
+  echo ">> Done. Open it from Launchpad or Finder, or drag it to the Dock. Log: ~/Library/Logs/LexiMed.log"
+}
+
 case "${1:-}" in
   setup) cmd_setup ;;
   check) shift; run_in_env scripts/check_env.py "$@" ;;
@@ -88,5 +130,6 @@ case "${1:-}" in
   classic) shift; find_conda; p="$(env_prefix)"; [ -n "$p" ] || die "run setup first"
          lib_paths "$p"; exec "$p/bin/python" -m streamlit run app.py "$@" ;;
   cli)   shift; run_in_env main.py "$@" ;;
-  *) sed -n '2,12p' "$0"; exit 1 ;;
+  bundle) shift; cmd_bundle "$@" ;;
+  *) sed -n '2,13p' "$0"; exit 1 ;;
 esac
