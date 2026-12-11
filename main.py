@@ -2,24 +2,44 @@ import json
 import sys
 from pathlib import Path
 
+from src.extract import BACKENDS, LLMConfig
 from src.pipeline import run_audio_pipeline, run_text_pipeline
 
 
+def _pop_option(args, name):
+    if name in args:
+        i = args.index(name)
+        value = args[i + 1]
+        del args[i:i + 2]
+        return value
+    return None
+
+
 def main():
-    if len(sys.argv) < 3:
+    args = sys.argv[1:]
+    backend = _pop_option(args, "--backend")
+    codex_model = _pop_option(args, "--codex-model")
+
+    if len(args) < 2 or (backend and backend not in BACKENDS):
         print("Usage:")
-        print("  python main.py audio data/audio/audio1.mp3 [model_name]")
-        print("  python main.py text data/text/discutie1.txt [model_name]")
+        print("  python main.py audio data/audio/audio1.mp3 [ollama_model] [--backend auto|codex|ollama] [--codex-model M]")
+        print("  python main.py text data/text/discutie1.txt [ollama_model] [--backend auto|codex|ollama] [--codex-model M]")
         sys.exit(1)
 
-    mode = sys.argv[1]
-    input_path = sys.argv[2]
-    llm_model = sys.argv[3] if len(sys.argv) > 3 else "qwen3:8b"
+    mode = args[0]
+    input_path = args[1]
+    llm = LLMConfig()
+    if backend:
+        llm.backend = backend
+    if codex_model:
+        llm.codex_model = codex_model
+    if len(args) > 2:
+        llm.ollama_model = args[2]
 
     if mode == "audio":
-        result = run_audio_pipeline(input_path, llm_model=llm_model)
+        result = run_audio_pipeline(input_path, llm=llm)
     elif mode == "text":
-        result = run_text_pipeline(input_path, llm_model=llm_model)
+        result = run_text_pipeline(input_path, llm=llm)
     else:
         raise ValueError("Mode trebuie să fie 'audio' sau 'text'")
 
@@ -39,6 +59,11 @@ def main():
 
     with open("outputs/prescription.html", "w", encoding="utf-8") as f:
         f.write(result["prescription_html"])
+
+    for run in result["llm_runs"]:
+        tokens = f", {run['total_tokens']} tokeni" if run.get("total_tokens") else ""
+        note = f" (rezervă: {run['fallback_reason']})" if run.get("fallback_reason") else ""
+        print(f"[{run['task']}] {run['backend']} / {run['model']}{tokens}{note}")
 
     print("Done.")
     print("- outputs/transcript.txt")

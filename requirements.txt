@@ -19,6 +19,9 @@ pydantic
 # API / HTTP
 requests
 
+# Local LLM fallback (Codex CLI is the primary backend, installed separately)
+ollama
+
 # Env variables
 python-dotenv
 

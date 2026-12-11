@@ -1,74 +1,43 @@
-import json
-from ollama import chat
-from src.schemas import PatientVisit
+"""Local fallback: structured extraction through Ollama."""
 
+from typing import Type, TypeVar
 
-SYSTEM_PROMPT = """
-Ești un asistent medical pentru medicina de familie din România.
-
-Reguli:
-- Extrage doar informația afirmată explicit în transcript.
-- Nu inventa diagnostice, medicamente sau valori.
-- Dacă o informație lipsește, lasă câmpul gol sau lista goală.
-- Normalizează termenii medicali în română cât poți de fidel.
-- Returnează exclusiv JSON valid conform schemei.
-"""
-
-
-def extract_visit(transcript: str, model_name: str = "qwen3:8b") -> PatientVisit:
-    schema = PatientVisit.model_json_schema()
-
-    user_prompt = f"""
-Transcript consultație:
-{transcript}
-
-Extrage datele importante pentru fișa pacientului.
-"""
-
-    response = chat(
-        model=model_name,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt},
-        ],
-        format=schema,
-        options={"temperature": 0},
-    )
-
-    return PatientVisit.model_validate_json(response.message.content)
+from pydantic import BaseModel
 
 from src.prescription_schema import PrescriptionRomania
+from src.prompts import (
+    PRESCRIPTION_SYSTEM_PROMPT,
+    VISIT_SYSTEM_PROMPT,
+    prescription_user_prompt,
+    visit_user_prompt,
+)
+from src.schemas import PatientVisit
 
-PRESCRIPTION_SYSTEM_PROMPT = """
-Ești un asistent medical care extrage date pentru o rețetă medicală românească.
+T = TypeVar("T", bound=BaseModel)
 
-Reguli:
-- Extrage DOAR informația spusă explicit.
-- Nu inventa CNP, CID, coduri de boală, procente, categorii sau zile dacă nu sunt menționate.
-- Dacă informația lipsește, lasă câmpul gol.
-- Toate câmpurile trebuie returnate în limba română.
-- Returnează exclusiv JSON valid conform schemei.
-"""
+DEFAULT_OLLAMA_MODEL = "qwen3:8b"
 
-def extract_prescription(transcript: str, model_name: str = "qwen3:8b") -> PrescriptionRomania:
-    schema = PrescriptionRomania.model_json_schema()
+
+def ollama_structured(model_cls: Type[T], system_prompt: str, user_prompt: str,
+                      model_name: str = DEFAULT_OLLAMA_MODEL) -> T:
+    from ollama import chat  # imported lazily so Codex-only setups don't need it
 
     response = chat(
         model=model_name,
         messages=[
-            {"role": "system", "content": PRESCRIPTION_SYSTEM_PROMPT},
-            {
-                "role": "user",
-                "content": f"""
-Extrage datele necesare pentru completarea unei rețete medicale românești din transcriptul de mai jos.
-
-Transcript:
-{transcript}
-"""
-            },
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
         ],
-        format=schema,
+        format=model_cls.model_json_schema(),
         options={"temperature": 0},
     )
+    return model_cls.model_validate_json(response.message.content)
 
-    return PrescriptionRomania.model_validate_json(response.message.content)
+
+def extract_visit(transcript: str, model_name: str = DEFAULT_OLLAMA_MODEL) -> PatientVisit:
+    return ollama_structured(PatientVisit, VISIT_SYSTEM_PROMPT, visit_user_prompt(transcript), model_name)
+
+
+def extract_prescription(transcript: str, model_name: str = DEFAULT_OLLAMA_MODEL) -> PrescriptionRomania:
+    return ollama_structured(PrescriptionRomania, PRESCRIPTION_SYSTEM_PROMPT,
+                             prescription_user_prompt(transcript), model_name)

@@ -1,18 +1,18 @@
 import json
-import streamlit as st
 from pathlib import Path
+
+import streamlit as st
+
 from src.pipeline import run_pipeline
+from src.ui_codex import codex_usage_panel, llm_settings, show_run_usage
 
 st.set_page_config(page_title="LexiMed", layout="wide")
 st.title("LexiMed")
 
-uploaded_file = st.file_uploader("Încarcă audio consultație", type=["wav", "mp3", "m4a"])
+llm = llm_settings()
+codex_usage_panel()
 
-llm_model = st.selectbox(
-    "Model Ollama",
-    ["qwen3:8b", "gemma3:4b"],
-    index=0
-)
+uploaded_file = st.file_uploader("Încarcă audio consultație", type=["wav", "mp3", "m4a"])
 
 if uploaded_file is not None:
     Path("data/audio").mkdir(parents=True, exist_ok=True)
@@ -25,7 +25,9 @@ if uploaded_file is not None:
 
     if st.button("Rulează pipeline"):
         with st.spinner("Procesez..."):
-            result = run_pipeline(str(save_path), llm_model=llm_model)
+            result = run_pipeline(str(save_path), llm=llm)
+
+        show_run_usage(result["llm_runs"])
 
         st.subheader("Transcript")
         st.write(result["transcript"])
