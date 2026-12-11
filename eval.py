@@ -6,7 +6,10 @@ import numpy as np
 import pandas as pd
 from datasets import load_dataset
 from jiwer import wer
-from faster_whisper import WhisperModel
+
+from src.transcribe import Transcriber
+
+MODEL_SIZE = "turbo"
 
 
 def normalize_text(text: str) -> str:
@@ -27,7 +30,7 @@ ds = load_dataset(
 )
 
 print("Loading faster-whisper model...")
-model = WhisperModel("turbo", device="cpu", compute_type="int8")
+transcriber = Transcriber(model_size=MODEL_SIZE)
 
 refs = []
 preds = []
@@ -41,13 +44,7 @@ for i, sample in enumerate(ds, start=1):
     # faster-whisper accepts the audio waveform directly
     audio_array = np.asarray(audio_array, dtype=np.float32)
 
-    segments, _ = model.transcribe(
-        audio_array,
-        language="ro",
-        vad_filter=True,
-        beam_size=5,
-    )
-    prediction = " ".join(seg.text.strip() for seg in segments).strip()
+    prediction = transcriber.transcribe(audio_array, language="ro")
 
     ref_norm = normalize_text(reference)
     pred_norm = normalize_text(prediction)
@@ -71,9 +68,9 @@ print(f"\nWER: {score:.4f}")
 Path("outputs").mkdir(exist_ok=True)
 pd.DataFrame(rows).to_csv("outputs/fleurs_ro_predictions.csv", index=False)
 
-with open("outputs/fleurs_ro_metrics_medium.txt", "w", encoding="utf-8") as f:
+with open(f"outputs/fleurs_ro_metrics_{MODEL_SIZE}.txt", "w", encoding="utf-8") as f:
     f.write(f"wer={score:.6f}\n")
     f.write(f"num_samples={len(rows)}\n")
     f.write("dataset=google/fleurs\n")
     f.write("config=ro_ro\n")
-    f.write("model=turbo\n")
+    f.write(f"model={MODEL_SIZE}\n")
