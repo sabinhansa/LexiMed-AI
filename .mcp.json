@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "graphify": {
+      "type": "stdio",
+      "command": "/Users/hansasabin/.local/bin/graphify-mcp",
+      "args": ["graphify-out/graph.json"]
+    }
+  }
+}
