@@ -1,20 +1,163 @@
 # LexiMed-AI
-## Generare cu Codex (macOS)
 
-LexiMed generează fișa pacientului și rețeta prin [Codex CLI](https://developers.openai.com/codex/noninteractive)
-(`codex exec --output-schema`), cu Ollama ca rezervă locală.
+LexiMed turns a recorded doctor–patient consultation (Romanian) into structured
+paperwork: a transcript (faster-whisper), a patient sheet and a Romanian
+prescription (extracted by Codex through `codex exec --output-schema`, with a
+local Ollama model as fallback), rendered to Markdown,
+HTML and PDF (WeasyPrint).
+
+## Running on a Mac
+
+Tested for macOS on Apple Silicon (M1–M4). Intel Macs work the same way, only
+slower.
+
+### 1. Install the tools (once)
+
+You need [Homebrew](https://brew.sh). Then, in a normal (not Rosetta) Terminal:
 
 ```bash
-brew install codex        # sau: npm i -g @openai/codex
-codex login               # contul ChatGPT/OpenAI de pe acest laptop
-pip install -r requirements.txt
-streamlit run app.py
+brew install --cask miniforge   # conda, native arm64
+conda init zsh                  # then close and reopen Terminal
+brew install codex              # or: npm i -g @openai/codex
+codex login                     # signs in with your ChatGPT/OpenAI account
+brew install ollama             # fallback; or download the app from https://ollama.com
 ```
 
-- Motorul se alege din bara laterală (Codex + rezervă Ollama, doar Codex, doar Ollama) sau din linia de comandă:
-  `python main.py text data/text/discutie1.txt --backend codex --codex-model gpt-5.5`.
-- Variabile utile: `LEXIMED_LLM_BACKEND` (`auto`/`codex`/`ollama`), `LEXIMED_CODEX_MODEL`, `LEXIMED_CODEX_EFFORT`.
-- Rulările Codex sunt `--ephemeral`, deci transcriptele pacienților nu rămân în `~/.codex/sessions`
-  (`LEXIMED_CODEX_KEEP_SESSIONS=1` le păstrează).
-- Panoul „Utilizare Codex” citește local `~/.codex/sessions` (limitele de 5 ore și săptămânale, tokeni pe zi)
-  și `data/codex_usage.jsonl` (tokenii folosiți de LexiMed). Nimic nu este trimis în altă parte.
+ffmpeg and Pango (the library WeasyPrint needs for PDFs) are installed inside
+the conda environment, so you do not need to `brew install` them.
+
+### 2. Get the code and set it up
+
+```bash
+git clone https://github.com/sabinhansa/LexiMed-AI.git
+cd LexiMed-AI
+git checkout sabin
+scripts/mac.sh setup
+```
+
+`setup` creates the `leximed` conda env from `env.yml`, starts Ollama if it is
+not running, and pulls the default LLM (`qwen3:8b`, about 5 GB).
+
+### 3. Check the install
+
+```bash
+scripts/mac.sh check
+```
+
+Every line should say `ok`. The script tells you what to fix if one does not.
+
+### 4. Run it
+
+Web app (opens http://localhost:8501):
+
+```bash
+scripts/mac.sh app
+```
+
+Command line:
+
+```bash
+scripts/mac.sh cli audio data/audio/consultatie.m4a
+scripts/mac.sh cli text  data/text/discutie1.txt
+scripts/mac.sh cli text  data/text/discutie1.txt gemma3:4b   # other model
+```
+
+Results are written to `outputs/`: `transcript.txt`, `structured.json`,
+`prescription.json`, `patient_sheet.md`, `prescription.html` and
+`prescription.pdf`.
+
+The first audio run downloads the Whisper `turbo` model (about 1.6 GB) into
+`~/.cache/huggingface`. Later runs reuse it.
+
+### Prefer plain conda commands?
+
+`scripts/mac.sh` is only a convenience. The equivalent by hand is:
+
+```bash
+conda env create -f env.yml
+conda activate leximed
+export DYLD_FALLBACK_LIBRARY_PATH="$CONDA_PREFIX/lib:/opt/homebrew/lib:/usr/local/lib:/usr/lib"
+ollama pull qwen3:8b
+streamlit run app.py                 # or: python main.py text <file>
+```
+
+The `DYLD_FALLBACK_LIBRARY_PATH` line is what lets WeasyPrint find Pango on
+macOS. Without it everything works except the PDF export.
+
+## Settings
+
+Set these in your shell or in a `.env` file in the project root:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `LEXIMED_LLM_BACKEND` | `auto` | `auto` (Codex, Ollama if Codex fails), `codex` or `ollama` |
+| `LEXIMED_CODEX_MODEL` | from `~/.codex/config.toml` | Codex model, e.g. `gpt-5.5` |
+| `LEXIMED_CODEX_EFFORT` | Codex default | Reasoning effort: `minimal`, `low`, `medium`, `high` |
+| `LEXIMED_CODEX_KEEP_SESSIONS` | off | `1` keeps LexiMed's Codex runs in `~/.codex/sessions` (off: runs are `--ephemeral`, so transcripts are not stored there) |
+| `LEXIMED_LLM_MODEL` | `qwen3:8b` | Ollama model for extraction (fallback) |
+| `LEXIMED_WHISPER_MODEL` | `turbo` | Whisper size: `tiny`, `base`, `small`, `medium`, `large-v3`, `turbo` |
+| `LEXIMED_WHISPER_DEVICE` | `cpu` | `cpu` on a Mac (see below); `cuda` on an NVIDIA machine |
+| `LEXIMED_WHISPER_COMPUTE_TYPE` | `int8` | `int8` is fastest on a Mac CPU |
+| `LEXIMED_WHISPER_THREADS` | all cores minus 2 | CPU threads for Whisper |
+| `OLLAMA_HOST` | `http://127.0.0.1:11434` | Where Ollama is running |
+
+The web app's sidebar has the same backend choice, plus a **Codex usage**
+panel. It reads `~/.codex/sessions` on this Mac (or `$CODEX_HOME/sessions`):
+your plan's 5-hour and weekly limits with reset times, and tokens per day
+across every Codex session. It also counts the tokens LexiMed itself spent,
+logged in `data/codex_usage.jsonl`. Nothing leaves the machine. On the
+command line: `python main.py text data/text/discutie1.txt --backend codex
+--codex-model gpt-5.5`.
+
+faster-whisper runs on CTranslate2, which has no Metal (GPU) backend, so on a
+Mac transcription always runs on the CPU. If it is too slow for you, try
+`LEXIMED_WHISPER_MODEL=small` (faster, a little less accurate).
+
+## Troubleshooting
+
+- **"WeasyPrint could not import some external libraries"**: start the app
+  with `scripts/mac.sh`, or export `DYLD_FALLBACK_LIBRARY_PATH` as shown above.
+  If Pango is missing, run `conda install -n leximed -c conda-forge pango`.
+- **"codex exec a eșuat" / falls back to Ollama**: run `codex login` (or
+  `codex login status`), and check that you have not hit the limits shown in
+  the sidebar.
+- **Ollama connection error**: open the Ollama app (or run `ollama serve`) and
+  check `ollama list` shows your model.
+- **Very slow transcription / "Rosetta" warning**: your conda is the Intel
+  build. Remove it and install Miniforge from a native Terminal; `python -c
+  "import platform; print(platform.machine())"` should print `arm64`.
+- **Env out of date after a `git pull`**: run `scripts/mac.sh setup` again; it
+  updates the existing env.
+
+## Evaluation
+
+`eval.py` measures Whisper's word error rate on 50 Romanian FLEURS samples. It
+needs the heavier packages in `requirements-eval.txt` (PyTorch, datasets,
+jiwer):
+
+```bash
+conda activate leximed
+pip install -r requirements-eval.txt
+python eval.py
+```
+
+## Project layout
+
+```
+app.py                  Streamlit UI
+main.py                 command-line entry point
+eval.py                 Whisper WER benchmark
+src/config.py           paths and settings (env vars / .env)
+src/transcribe.py       faster-whisper wrapper (model cached between runs)
+src/extract.py          backend choice (Codex first, Ollama fallback)
+src/codex_backend.py    codex exec with strict schemas from the Pydantic models
+src/codex_usage.py      Codex limits and token usage from ~/.codex/sessions
+src/ui_codex.py         Streamlit sidebar: model settings and Codex usage
+src/extract_ollama.py   Ollama extraction (fallback)
+src/prompts.py          extraction prompts
+src/pipeline.py         audio/text → transcript → structured data → documents
+src/pdf_export.py       HTML → PDF with WeasyPrint
+templates/              Jinja templates for the patient sheet and prescription
+scripts/mac.sh          setup / check / app / cli helper
+scripts/check_env.py    install health check
+```

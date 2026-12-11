@@ -1,0 +1,13 @@
+# Extra packages for eval.py (Whisper WER benchmark on FLEURS Romanian).
+#   pip install -r requirements-eval.txt
+-r requirements.txt
+datasets[audio]
+evaluate
+jiwer
+pandas
+tqdm
+torch
+torchaudio
+transformers
+accelerate
+sentencepiece

@@ -4,6 +4,7 @@ from typing import Type, TypeVar
 
 from pydantic import BaseModel
 
+from src import config
 from src.prescription_schema import PrescriptionRomania
 from src.prompts import (
     PRESCRIPTION_SYSTEM_PROMPT,
@@ -15,7 +16,7 @@ from src.schemas import PatientVisit
 
 T = TypeVar("T", bound=BaseModel)
 
-DEFAULT_OLLAMA_MODEL = "qwen3:8b"
+DEFAULT_OLLAMA_MODEL = config.LLM_MODEL
 
 
 def ollama_structured(model_cls: Type[T], system_prompt: str, user_prompt: str,

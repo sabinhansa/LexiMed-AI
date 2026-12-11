@@ -34,7 +34,7 @@ def run_audio_pipeline(audio_path: str, llm_model: Optional[str] = None,
                        llm: Optional[LLMConfig] = None) -> dict:
     from src.transcribe import Transcriber  # heavy import, only for audio
 
-    transcriber = Transcriber(model_size="turbo")
+    transcriber = Transcriber()
     transcript = transcriber.transcribe(audio_path, language="ro")
     return run_transcript_pipeline(transcript, _config(llm_model, llm))
 

@@ -13,7 +13,7 @@ def normalize_text(text: str) -> str:
     text = text.strip().lower()
     text = unicodedata.normalize("NFKC", text)
     text = re.sub(r"[„”\"'`]", "", text)
-    text = re.sub(r"[.,!?;:()$begin:math:display$$end:math:display${}\-]", " ", text)
+    text = re.sub(r"[.,!?;:()\[\]{}\-]", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text
 

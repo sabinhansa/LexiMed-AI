@@ -27,11 +27,13 @@ from typing import Any, Dict, List, Optional, Tuple, Type, TypeVar
 
 from pydantic import BaseModel
 
+from src import config  # loads .env before the settings below are read
+
 T = TypeVar("T", bound=BaseModel)
 
 CODEX_BIN = os.environ.get("LEXIMED_CODEX_BIN", "codex")
 DEFAULT_TIMEOUT_S = int(os.environ.get("LEXIMED_CODEX_TIMEOUT", "300"))
-USAGE_LOG = Path(os.environ.get("LEXIMED_USAGE_LOG", "data/codex_usage.jsonl"))
+USAGE_LOG = Path(os.environ.get("LEXIMED_USAGE_LOG") or config.DATA_DIR / "codex_usage.jsonl")
 
 # Keys that strict structured outputs do not accept, or that only add noise.
 _DROP_KEYS = {"default", "title"}
