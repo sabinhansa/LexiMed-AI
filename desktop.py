@@ -92,14 +92,25 @@ def allow_microphone() -> None:
     cocoa.BrowserView.BrowserDelegate = LexiDelegate
 
 
-def fetch_pdf(src: str) -> tuple[bytes, str]:
-    """The PDF of a document from the local server, and its suggested file name."""
+def fetch_pdf(src) -> tuple[bytes, str]:
+    """A PDF from the local server, and its suggested file name.
+
+    src is one document's path (/api/consultations/<cid>/docs/<key>), or a list
+    of {cid, key} to get them all in one PDF.
+    """
+    import json
     import re
     from urllib.parse import unquote
 
-    if not src.startswith("/api/"):
+    if isinstance(src, list):
+        req = urllib.request.Request(
+            URL.rstrip("/") + "/api/bundle/pdf", data=json.dumps({"items": src}).encode(),
+            headers={"Content-Type": "application/json"}, method="POST")
+    elif isinstance(src, str) and src.startswith("/api/"):
+        req = urllib.request.Request(URL.rstrip("/") + src + "/pdf")
+    else:
         raise ValueError("bad document path")
-    with urllib.request.urlopen(URL.rstrip("/") + src + "/pdf", timeout=120) as r:
+    with urllib.request.urlopen(req, timeout=300) as r:
         cd = r.headers.get("content-disposition") or ""
         m = re.search(r'filename\*?=(?:UTF-8\'\')?"?([^";]+)', cd, re.I)
         return r.read(), unquote(m.group(1)) if m else "document.pdf"
@@ -113,7 +124,7 @@ class Bridge:
     native Save dialog.
     """
 
-    def print_doc(self, src: str) -> bool:
+    def print_doc(self, src) -> bool:
         import Quartz
         from AppKit import NSPrintInfo
         from Foundation import NSData
@@ -132,7 +143,7 @@ class Bridge:
         AppHelper.callAfter(run)
         return True
 
-    def save_pdf(self, src: str) -> str:
+    def save_pdf(self, src) -> str:
         import webview
 
         data, name = fetch_pdf(src)

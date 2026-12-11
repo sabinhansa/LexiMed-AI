@@ -316,6 +316,32 @@ def document_pdf(cid: str, key: str) -> Any:
                         filename=f"{key}_{who}_{day}.pdf")
 
 
+@app.post("/api/bundle/pdf")
+def bundle_pdf(body: Dict[str, Any]) -> Any:
+    """Many documents (from one or more consultations) as one PDF, to print or save."""
+    import tempfile
+
+    from src.pdf_export import PdfExportUnavailable, htmls_to_pdf
+
+    items = body.get("items") or []
+    if not items or len(items) > 60:
+        raise HTTPException(400, "Alegeți între 1 și 60 de documente")
+    htmls, pids = [], set()
+    for it in items:
+        meta, _doc, path = _doc_entry(str(it.get("cid", "")), str(it.get("key", "")))
+        htmls.append(path.read_text(encoding="utf-8"))
+        pids.add(meta.get("patient_id", ""))
+    out = Path(tempfile.mkdtemp(prefix="leximed-")) / "acte.pdf"
+    try:
+        htmls_to_pdf(htmls, str(out))
+    except PdfExportUnavailable as e:
+        raise HTTPException(503, str(e))
+    patient = store.get_patient(next(iter(pids))) if len(pids) == 1 else None
+    who = store.fold(store.display_name(patient)).replace(" ", "-") if patient else "pacienti"
+    return FileResponse(out, media_type="application/pdf",
+                        filename=f"acte_{who}_{len(htmls)}-documente.pdf")
+
+
 @app.get("/api/profile")
 def profile() -> Any:
     return store.get_profile()

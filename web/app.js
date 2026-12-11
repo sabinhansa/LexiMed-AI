@@ -231,6 +231,7 @@ async function show(html, {cls = 'view', after} = {}) {
     await anim(old, [{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(-8px) scale(.99)'}], {duration: 140, easing: E.in}).finished;
   }
   if (token !== viewToken) return null;
+  Sel.clear();
   main.innerHTML = `<section class="${cls}">${html}</section>`;
   main.scrollTop = 0;
   const el = main.firstElementChild;
@@ -571,6 +572,10 @@ function pulse(el) {
 /* Consultation result                                                 */
 /* ------------------------------------------------------------------ */
 const BACK = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+const TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PRINTER = '<svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>';
+const PDFI = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+const XMARK = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const BIN = '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 const actMeta = k => S.acts[k] || {key: k, label: k, hint: ''};
 const docObj = d => typeof d === 'string' ? actMeta(d) : d;
@@ -653,6 +658,134 @@ async function deleteConsult(cid, trigger) {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/* Selecting consultations in the patient history                      */
+/* A square in each card's corner; a bar at the bottom acts on all the */
+/* documents of the selected consultations, filtered by kind of act.   */
+/* ------------------------------------------------------------------ */
+const Sel = (() => {
+  const picked = new Set(), off = new Set();   // off: kinds of act left out
+  let bar = null;
+  const visits = () => (S.patientDetail?.visits || []).filter(v => picked.has(v.id));
+  const items = () => visits().flatMap(v => (v.documents || []).map(docObj).filter(d => !off.has(d.key)).map(d => ({cid: v.id, key: d.key})));
+  const kinds = () => {
+    const m = new Map();
+    for (const v of visits()) for (const d of (v.documents || []).map(docObj)) m.set(d.key, {...d, n: (m.get(d.key)?.n || 0) + 1});
+    return [...m.values()];
+  };
+  const ready = () => (S.patientDetail?.visits || []).filter(v => v.status === 'gata').map(v => v.id);
+  function paint() {
+    $$('.pick').forEach(b => {
+      const on = picked.has(b.dataset.pick);
+      b.setAttribute('aria-checked', String(on));
+      b.closest('.card')?.classList.toggle('picked', on);
+    });
+    document.body.classList.toggle('selecting', picked.size > 0);
+    if (!picked.size) { hide(); return; }
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'selbar'; bar.className = 'selbar'; bar.setAttribute('role', 'toolbar');
+      document.body.append(bar);
+      anim(bar, [{opacity: 0, transform: 'translate(-50%, 24px)'}, {opacity: 1, transform: 'translate(-50%, 0)'}], {duration: 280, easing: E.out});
+    }
+    const n = items().length;
+    bar.innerHTML = `
+      <div class="sel-top">
+        <b>${picked.size} ${picked.size === 1 ? 'consultație' : 'consultații'} · ${n} ${n === 1 ? 'document' : 'documente'}</b>
+        <button type="button" class="linkish" data-sel="all">${picked.size === ready().length ? 'Deselectează tot' : 'Selectează tot'}</button>
+        <button type="button" class="sel-x" data-sel="clear" aria-label="Închide selecția">${XMARK}</button>
+      </div>
+      <div class="sel-kinds" aria-label="Ce acte">${kinds().map(k => `
+        <button type="button" class="kind" data-kind="${esc(k.key)}" aria-pressed="${!off.has(k.key)}">${TICK}${esc(k.label)}${k.n > 1 ? ` <i>${k.n}</i>` : ''}</button>`).join('')}</div>
+      <div class="sel-acts">
+        <button type="button" class="btn primary" data-sel="print" ${n ? '' : 'disabled'}>${PRINTER}Tipărește</button>
+        <button type="button" class="btn" data-sel="pdf" ${n ? '' : 'disabled'}>${PDFI}Salvează PDF</button>
+        <button type="button" class="btn danger-quiet" data-sel="delete">${BIN}Șterge</button>
+      </div>`;
+  }
+  async function hide() {
+    if (!bar) return;
+    const b = bar; bar = null;
+    await anim(b, [{opacity: 1, transform: 'translate(-50%, 0)'}, {opacity: 0, transform: 'translate(-50%, 24px)'}], {duration: 180, easing: E.in}).finished;
+    b.remove();
+  }
+  async function pdfBlob() {
+    const r = await fetch('/api/bundle/pdf', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: items()})});
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Eroare ${r.status}`);
+    const name = (r.headers.get('content-disposition') || '').match(/filename="?([^";]+)/)?.[1] || 'acte.pdf';
+    return [await r.blob(), decodeURIComponent(name)];
+  }
+  async function busy(btn, job) {
+    const was = btn.innerHTML; btn.disabled = true; btn.classList.add('working');
+    try { await job(); } catch (err) { toast(err.message || String(err), 'err'); }
+    finally { if (btn.isConnected) { btn.disabled = false; btn.classList.remove('working'); btn.innerHTML = was; } }
+  }
+  const act = {
+    async print(btn) {
+      if (!api.real) return toast('Tipărirea mai multor acte merge în aplicația de pe Mac.');
+      await busy(btn, async () => {
+        if (window.pywebview?.api?.print_doc) return window.pywebview.api.print_doc(items());
+        const [blob] = await pdfBlob();
+        const f = document.createElement('iframe'); f.className = 'print-frame'; f.src = URL.createObjectURL(blob);
+        f.onload = () => { f.contentWindow.focus(); f.contentWindow.print(); };
+        document.body.append(f); setTimeout(() => f.remove(), 60000);
+      });
+    },
+    async pdf(btn) {
+      if (!api.real) return toast('PDF-ul se salvează din aplicația de pe Mac.');
+      await busy(btn, async () => {
+        if (window.pywebview?.api?.save_pdf) {
+          const where = await window.pywebview.api.save_pdf(items());
+          if (where) toast(`PDF salvat: ${where.split('/').pop()}`, 'ok');
+          return;
+        }
+        const [blob, name] = await pdfBlob();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        toast('PDF salvat în Descărcări.', 'ok');
+      });
+    },
+    async delete(btn) {
+      const ids = [...picked], pid = S.patientDetail.id;
+      await openPop(btn, `<h2>Ștergeți ${ids.length === 1 ? 'consultația' : `cele ${ids.length} consultații`}?</h2>
+        <p class="sub">Se șterg cu toate actele lor. Puteți anula imediat după.</p>
+        <div class="row-end"><button class="btn" type="button" id="selNo">Renunță</button><button class="btn danger" type="button" id="selYes">${BIN}Șterge</button></div>`);
+      $('#selNo').onclick = () => closeLayer();
+      $('#selYes').onclick = async () => {
+        await closeLayer();
+        const done = [];
+        for (const id of ids) {
+          try { await api.del(`/api/consultations/${encodeURIComponent(id)}`); done.push(id); }
+          catch (err) { toast(err.message, 'err'); }
+        }
+        await loadPatients({animate: false});
+        await openPatient(pid);
+        if (done.length) toast(done.length === 1 ? 'Consultația a fost ștearsă.' : `${done.length} consultații șterse.`, 'ok', 'Anulează', async () => {
+          for (const id of done) { try { await api.post(`/api/consultations/${encodeURIComponent(id)}/restore`); } catch {} }
+          await loadPatients({animate: false});
+          if (S.current === pid) await openPatient(pid);
+          toast('Consultațiile au fost recuperate.', 'ok');
+        });
+      };
+    },
+  };
+  return {
+    size: () => picked.size,
+    toggle(cid) { picked.has(cid) ? picked.delete(cid) : picked.add(cid); paint(); },
+    clear() { if (!picked.size && !bar) return; picked.clear(); off.clear(); paint(); },
+    click(t) {
+      if (t.dataset.kind) { off.has(t.dataset.kind) ? off.delete(t.dataset.kind) : off.add(t.dataset.kind); return paint(); }
+      const k = t.dataset.sel;
+      if (k === 'clear') return this.clear();
+      if (k === 'all') {
+        const all = ready();
+        if (picked.size === all.length) picked.clear(); else all.forEach(id => picked.add(id));
+        return paint();
+      }
+      if (act[k]) return act[k](t);
+    },
+  };
+})();
+
 /* Delete a patient: ask first (it takes all their consultations), then offer Undo. */
 async function confirmDeletePatient(trigger) {
   const p = S.patientDetail, n = p.visits.length;
@@ -704,6 +837,7 @@ async function openPatient(pid) {
           <div class="date">${esc(dayLabel(v.created_at))}<span>${esc(timeLabel(v.created_at))}</span></div>
           <div class="card" data-cid="${esc(v.id)}" role="button" tabindex="0">
             ${['gata', 'eroare'].includes(v.status) ? `<button type="button" class="del" data-del="${esc(v.id)}" aria-label="Șterge consultația" title="Șterge consultația">${BIN}</button>` : ''}
+            ${v.status === 'gata' ? `<button type="button" class="pick" data-pick="${esc(v.id)}" role="checkbox" aria-checked="false" aria-label="Selectează consultația" title="Selectează">${TICK}</button>` : ''}
             ${v.status !== 'gata' ? `<span class="tag ${STATUS[v.status]?.[1] || ''}">${esc(STATUS[v.status]?.[0] || v.status)}</span>` : ''}
             <div>${esc(v.summary || '')}</div>
             <div class="chips">${(v.documents || []).map(docObj).map(d => `<button type="button" class="chip" data-cid="${esc(v.id)}" data-key="${esc(d.key)}">${esc(d.label)}</button>`).join('')}</div>
@@ -1179,7 +1313,10 @@ document.addEventListener('click', async e => {
     api.put('/api/settings', {text_size: big ? 'big' : 'normal'}).catch(() => {});
     return;
   }
+  if (t.dataset.pick) { e.stopPropagation(); return Sel.toggle(t.dataset.pick); }
+  if (t.closest('#selbar')) return Sel.click(t);
   if (t.dataset.del) { e.stopPropagation(); return deleteConsult(t.dataset.del, t); }
+  if (Sel.size() && t.matches('.tl .card') && t.querySelector('.pick')) return Sel.toggle(t.dataset.cid);
   if (t.classList.contains('doc') || t.classList.contains('chip')) { e.stopPropagation(); return openDoc(t, t.dataset.cid, t.dataset.key); }
   if (t.dataset.cid && t.matches('.tl .card')) return openConsult(t.dataset.cid);
   if (t.dataset.pid) return openPatient(t.dataset.pid);
@@ -1191,6 +1328,7 @@ document.addEventListener('keydown', e => {
     if (k === 'p') { e.preventDefault(); return layer.doc.print(); }
     if (k === 's' && layer.doc.editing) { e.preventDefault(); return layer.doc.save(); }
   }
+  if (e.key === 'Escape' && !layer && Sel.size()) { e.preventDefault(); return Sel.clear(); }
   if (e.key === 'Escape' && layer?.kind === 'viewer' && layer.doc.editing) { e.preventDefault(); return layer.doc.cancel(); }
   if (e.key === 'Escape' && layer) { e.preventDefault(); closeLayer(); }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.tl .card')) { e.preventDefault(); openConsult(e.target.dataset.cid); }
