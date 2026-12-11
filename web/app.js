@@ -594,6 +594,7 @@ async function openConsult(cid, {fresh = false} = {}) {
   const li = (t, xs) => xs && xs.length ? `<div><h3>${t}</h3><ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
   const one = (t, x) => x ? `<div><h3>${t}</h3><p>${esc(x)}</p></div>` : '';
   const docs = (c.documents || []).map(docObj);
+  S.consultDetail = c;
   await show(`
     <div class="settle">
       <button class="back" type="button" data-pid="${esc(c.patient_id)}">${BACK}${esc(p.name)}</button>
@@ -605,6 +606,7 @@ async function openConsult(cid, {fresh = false} = {}) {
       <h2 class="h2">Documente · ${docs.length}</h2>
       <div class="docs stagger">${docs.map((d, i) => `
         <button type="button" class="doc k-${esc(d.key)}${d.edited ? ' edited' : ''}" data-cid="${esc(c.id)}" data-key="${esc(d.key)}" style="--i:${i}">
+          <span class="pick" data-pick="${esc(d.key)}" role="checkbox" aria-checked="false" aria-label="Selectează ${esc(d.label)}" title="Selectează">${TICK}</span>
           <span class="paper"></span><span class="dtxt"><b>${esc(d.label)}</b><small>${esc(d.hint || '')}</small></span>
         </button>`).join('')}</div>
       <details class="more"><summary>Ce s-a spus în consultație</summary><div class="body said">
@@ -659,26 +661,21 @@ async function deleteConsult(cid, trigger) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Selecting consultations in the patient history                      */
-/* A square in each card's corner; a bar at the bottom acts on all the */
-/* documents of the selected consultations, filtered by kind of act.   */
+/* Selecting documents on the consultation page                        */
+/* A square in each document's corner; a bar at the bottom prints the  */
+/* selected documents together or saves them as one PDF.              */
 /* ------------------------------------------------------------------ */
 const Sel = (() => {
-  const picked = new Set(), off = new Set();   // off: kinds of act left out
+  const picked = new Set();   // document keys of the open consultation
   let bar = null;
-  const visits = () => (S.patientDetail?.visits || []).filter(v => picked.has(v.id));
-  const items = () => visits().flatMap(v => (v.documents || []).map(docObj).filter(d => !off.has(d.key)).map(d => ({cid: v.id, key: d.key})));
-  const kinds = () => {
-    const m = new Map();
-    for (const v of visits()) for (const d of (v.documents || []).map(docObj)) m.set(d.key, {...d, n: (m.get(d.key)?.n || 0) + 1});
-    return [...m.values()];
-  };
-  const ready = () => (S.patientDetail?.visits || []).filter(v => v.status === 'gata').map(v => v.id);
+  const consult = () => S.consultDetail;
+  const all = () => (consult()?.documents || []).map(docObj).map(d => d.key);
+  const items = () => all().filter(k => picked.has(k)).map(key => ({cid: consult().id, key}));
   function paint() {
     $$('.pick').forEach(b => {
       const on = picked.has(b.dataset.pick);
       b.setAttribute('aria-checked', String(on));
-      b.closest('.card')?.classList.toggle('picked', on);
+      b.closest('.doc')?.classList.toggle('picked', on);
     });
     document.body.classList.toggle('selecting', picked.size > 0);
     if (!picked.size) { hide(); return; }
@@ -687,19 +684,17 @@ const Sel = (() => {
       document.body.append(bar);
       anim(bar, [{opacity: 0, transform: 'translate(-50%, 24px)'}, {opacity: 1, transform: 'translate(-50%, 0)'}], {duration: 280, easing: E.out});
     }
-    const n = items().length;
+    const n = picked.size, everything = n === all().length;
+    const names = (consult()?.documents || []).map(docObj).filter(d => picked.has(d.key)).map(d => d.label).join(', ');
     bar.innerHTML = `
       <div class="sel-top">
-        <b>${picked.size} ${picked.size === 1 ? 'consultație' : 'consultații'} · ${n} ${n === 1 ? 'document' : 'documente'}</b>
-        <button type="button" class="linkish" data-sel="all">${picked.size === ready().length ? 'Deselectează tot' : 'Selectează tot'}</button>
+        <span class="sel-what"><b>${n} ${n === 1 ? 'document selectat' : 'documente selectate'}</b><small>${esc(names)}</small></span>
+        <button type="button" class="linkish" data-sel="all">${everything ? 'Deselectează tot' : 'Selectează tot'}</button>
         <button type="button" class="sel-x" data-sel="clear" aria-label="Închide selecția">${XMARK}</button>
       </div>
-      <div class="sel-kinds" aria-label="Ce acte">${kinds().map(k => `
-        <button type="button" class="kind" data-kind="${esc(k.key)}" aria-pressed="${!off.has(k.key)}">${TICK}${esc(k.label)}${k.n > 1 ? ` <i>${k.n}</i>` : ''}</button>`).join('')}</div>
       <div class="sel-acts">
-        <button type="button" class="btn primary" data-sel="print" ${n ? '' : 'disabled'}>${PRINTER}Tipărește</button>
-        <button type="button" class="btn" data-sel="pdf" ${n ? '' : 'disabled'}>${PDFI}Salvează PDF</button>
-        <button type="button" class="btn danger-quiet" data-sel="delete">${BIN}Șterge</button>
+        <button type="button" class="btn primary" data-sel="print">${PRINTER}Tipărește ${n > 1 ? 'împreună' : ''}</button>
+        <button type="button" class="btn" data-sel="pdf">${PDFI}${n > 1 ? 'Salvează ca un singur PDF' : 'Salvează PDF'}</button>
       </div>`;
   }
   async function hide() {
@@ -744,41 +739,16 @@ const Sel = (() => {
         toast('PDF salvat în Descărcări.', 'ok');
       });
     },
-    async delete(btn) {
-      const ids = [...picked], pid = S.patientDetail.id;
-      await openPop(btn, `<h2>Ștergeți ${ids.length === 1 ? 'consultația' : `cele ${ids.length} consultații`}?</h2>
-        <p class="sub">Se șterg cu toate actele lor. Puteți anula imediat după.</p>
-        <div class="row-end"><button class="btn" type="button" id="selNo">Renunță</button><button class="btn danger" type="button" id="selYes">${BIN}Șterge</button></div>`);
-      $('#selNo').onclick = () => closeLayer();
-      $('#selYes').onclick = async () => {
-        await closeLayer();
-        const done = [];
-        for (const id of ids) {
-          try { await api.del(`/api/consultations/${encodeURIComponent(id)}`); done.push(id); }
-          catch (err) { toast(err.message, 'err'); }
-        }
-        await loadPatients({animate: false});
-        await openPatient(pid);
-        if (done.length) toast(done.length === 1 ? 'Consultația a fost ștearsă.' : `${done.length} consultații șterse.`, 'ok', 'Anulează', async () => {
-          for (const id of done) { try { await api.post(`/api/consultations/${encodeURIComponent(id)}/restore`); } catch {} }
-          await loadPatients({animate: false});
-          if (S.current === pid) await openPatient(pid);
-          toast('Consultațiile au fost recuperate.', 'ok');
-        });
-      };
-    },
   };
   return {
     size: () => picked.size,
-    toggle(cid) { picked.has(cid) ? picked.delete(cid) : picked.add(cid); paint(); },
-    clear() { if (!picked.size && !bar) return; picked.clear(); off.clear(); paint(); },
+    toggle(key) { picked.has(key) ? picked.delete(key) : picked.add(key); paint(); },
+    clear() { if (!picked.size && !bar) return; picked.clear(); paint(); },
     click(t) {
-      if (t.dataset.kind) { off.has(t.dataset.kind) ? off.delete(t.dataset.kind) : off.add(t.dataset.kind); return paint(); }
       const k = t.dataset.sel;
       if (k === 'clear') return this.clear();
       if (k === 'all') {
-        const all = ready();
-        if (picked.size === all.length) picked.clear(); else all.forEach(id => picked.add(id));
+        if (picked.size === all().length) picked.clear(); else all().forEach(x => picked.add(x));
         return paint();
       }
       if (act[k]) return act[k](t);
@@ -837,7 +807,6 @@ async function openPatient(pid) {
           <div class="date">${esc(dayLabel(v.created_at))}<span>${esc(timeLabel(v.created_at))}</span></div>
           <div class="card" data-cid="${esc(v.id)}" role="button" tabindex="0">
             ${['gata', 'eroare'].includes(v.status) ? `<button type="button" class="del" data-del="${esc(v.id)}" aria-label="Șterge consultația" title="Șterge consultația">${BIN}</button>` : ''}
-            ${v.status === 'gata' ? `<button type="button" class="pick" data-pick="${esc(v.id)}" role="checkbox" aria-checked="false" aria-label="Selectează consultația" title="Selectează">${TICK}</button>` : ''}
             ${v.status !== 'gata' ? `<span class="tag ${STATUS[v.status]?.[1] || ''}">${esc(STATUS[v.status]?.[0] || v.status)}</span>` : ''}
             <div>${esc(v.summary || '')}</div>
             <div class="chips">${(v.documents || []).map(docObj).map(d => `<button type="button" class="chip" data-cid="${esc(v.id)}" data-key="${esc(d.key)}">${esc(d.label)}</button>`).join('')}</div>
@@ -1313,10 +1282,11 @@ document.addEventListener('click', async e => {
     api.put('/api/settings', {text_size: big ? 'big' : 'normal'}).catch(() => {});
     return;
   }
-  if (t.dataset.pick) { e.stopPropagation(); return Sel.toggle(t.dataset.pick); }
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { e.stopPropagation(); return Sel.toggle(pick.dataset.pick); }
+  if (Sel.size() && t.classList.contains('doc')) { e.stopPropagation(); return Sel.toggle(t.dataset.key); }
   if (t.closest('#selbar')) return Sel.click(t);
   if (t.dataset.del) { e.stopPropagation(); return deleteConsult(t.dataset.del, t); }
-  if (Sel.size() && t.matches('.tl .card') && t.querySelector('.pick')) return Sel.toggle(t.dataset.cid);
   if (t.classList.contains('doc') || t.classList.contains('chip')) { e.stopPropagation(); return openDoc(t, t.dataset.cid, t.dataset.key); }
   if (t.dataset.cid && t.matches('.tl .card')) return openConsult(t.dataset.cid);
   if (t.dataset.pid) return openPatient(t.dataset.pid);
