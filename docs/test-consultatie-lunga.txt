@@ -1,0 +1,101 @@
+MEDIC: Bună ziua, luați loc. Sunteți pacient nou la noi, nu-i așa? Spuneți-mi vă rog numele complet.
+
+PACIENT: Bună ziua. Da, m-am mutat recent pe lista dumneavoastră. Mă numesc Radu Mihai-Cristian.
+
+MEDIC: CNP-ul?
+
+PACIENT: 1780615404561.
+
+MEDIC: Deci 47 de ani. Adresa de domiciliu?
+
+PACIENT: Strada Lizeanu numărul 18, bloc 7, scara B, apartament 34, Sectorul 2, București.
+
+MEDIC: Lucrați? Unde și ce faceți?
+
+PACIENT: Da, sunt șofer de distribuție la o firmă de băuturi, la SC Distrib Logistic SRL. Car baxuri, urc și cobor din dubă toată ziua.
+
+MEDIC: Bun. Ce vă aduce astăzi?
+
+PACIENT: Păi sunt mai multe. În primul rând de vreo trei zile am o durere de spate jos, în partea stângă, care merge pe fesă și pe piciorul stâng până la genunchi. A început luni dimineață când am ridicat un bax de apă. A pocnit ceva și de atunci abia mă mișc.
+
+MEDIC: Durerea coboară sub genunchi? Amorțeli, furnicături în picior?
+
+PACIENT: Nu coboară sub genunchi. Furnicături puțin, pe partea din spate a coapsei. Amorțit nu.
+
+MEDIC: Aveți probleme cu urinatul sau cu scaunul de atunci? Amorțeală în zona dintre picioare?
+
+PACIENT: Nu, nimic de genul ăsta.
+
+MEDIC: Ce ați luat până acum?
+
+PACIENT: Ibuprofen, câte unul de 400 de două ori pe zi, de luni. M-a ajutat puțin. Și mi-a dat soția un unguent.
+
+MEDIC: Ați mai avut astfel de dureri?
+
+PACIENT: Acum vreo cinci ani, tot așa, dar a trecut în vreo săptămână.
+
+MEDIC: A doua problemă?
+
+PACIENT: A doua: la ultima analiză de la serviciu, la medicina muncii, mi-au zis că am tensiunea mare, 160 cu 100, și glicemia 118. Mi-au zis să merg la medicul de familie. Și acasă am mai măsurat de câteva ori, am avut 150 cu 95, 155 cu 98.
+
+MEDIC: Dureri de cap, amețeli, palpitații, dureri în piept la efort?
+
+PACIENT: Dureri de cap dimineața câteodată, în ceafă. În piept nu. Palpitații nu.
+
+MEDIC: În familie? Părinți cu tensiune, diabet, infarct?
+
+PACIENT: Tata a avut tensiune și a făcut infarct la 58 de ani. Mama are diabet, ia metformin.
+
+MEDIC: Fumați? Alcool?
+
+PACIENT: Fumez un pachet pe zi de vreo 25 de ani. Alcool, o bere-două în weekend.
+
+MEDIC: Alergii la medicamente?
+
+PACIENT: La penicilină. Am făcut urticarie când eram mic.
+
+MEDIC: Notez: alergie la penicilină. Și a treia?
+
+PACIENT: A treia, fiica mea are nevoie de o adeverință că sunt eu bine, adică nu, scuze, eu am nevoie de o adeverință medicală pentru permisul de conducere, că îmi expiră și trebuie să-l reînnoiesc la categoria C.
+
+MEDIC: Pentru permis aveți nevoie de fișa de la clinica autorizată, adeverința de la mine e doar că sunteți înscris pe listă și ce boli cronice aveți. O fac. Acum să vă examinez. Ridicați-vă tricoul. Tensiunea acum: 158 pe 96 la brațul drept, 155 pe 94 la stângul. Pulsul 84, regulat. Saturația 97 la sută. Greutatea?
+
+PACIENT: Vreo 98 de kilograme, la 1,78.
+
+MEDIC: Deci indice de masă corporală cam 31, obezitate grad unu. Circumferința abdominală 108 centimetri. Inima: zgomote ritmice, fără sufluri. Plămânii: murmur vezicular prezent bilateral, fără raluri. Acum spatele. Aplecați-vă înainte. Contractură musculară paravertebrală lombară stânga, durere la palpare L4-L5 în stânga. Ridicați piciorul stâng întins... Lasègue pozitiv la 50 de grade în stânga, negativ în dreapta. Reflexele rotuliene și achiliene prezente, simetrice. Mergeți pe vârfuri și pe călcâie... Puteți. Forța musculară păstrată.
+
+MEDIC: Deci, ca să vă explic. Spatele: e o lombosciatică stângă acută, cel mai probabil de la un disc, o hernie de disc L4-L5 sau L5-S1. Nu aveți semne de gravitate, nu e nevoie de operație acum. Vă dau tratament și repaus. Pentru tensiune: aveți hipertensiune arterială grad doi, pe care trebuie să o tratăm, mai ales cu tatăl cu infarct, fumat și greutate. Glicemia de 118 pe nemâncate înseamnă glicemie bazală modificată, posibil prediabet, trebuie analize.
+
+PACIENT: Și ce trebuie să iau?
+
+MEDIC: Pentru spate: diclofenac 75 de miligrame, câte o tabletă de două ori pe zi după masă, 7 zile. Opriți ibuprofenul, nu le luați împreună. Omeprazol 20 de miligrame, o capsulă dimineața pe nemâncate, cât luați diclofenacul, ca să vă protejeze stomacul. Tolperison 150 de miligrame, de trei ori pe zi, 10 zile, pentru contractura musculară. Și gel cu diclofenac local, de 2-3 ori pe zi.
+
+PACIENT: Am înțeles.
+
+MEDIC: Pentru tensiune încep cu perindopril cu amlodipină 5 pe 5 miligrame, o tabletă dimineața, continuu, nu vă opriți singur. Vă dau pentru 30 de zile, e compensat. Vreau să vă măsurați tensiunea acasă dimineața și seara și să notați într-un caiet.
+
+PACIENT: Și cu munca? Că nu pot să car baxuri așa.
+
+MEDIC: Nu, nu aveți voie să ridicați greutăți acum. Vă dau concediu medical 7 zile, de azi, cod de indemnizație 01, boală obișnuită. Diagnosticul pe certificat e lombosciatică stângă. Dacă nu vă e mai bine după 7 zile, reveniți și vedem dacă prelungim.
+
+PACIENT: Bine. Și analizele?
+
+MEDIC: Vă dau bilet de trimitere pentru analize: hemoleucogramă completă, glicemie, hemoglobină glicată, colesterol total, HDL, LDL, trigliceride, creatinină, acid uric, TGO, TGP, sumar de urină și microalbuminurie. Plus electrocardiogramă, o fac aici la cabinet săptămâna viitoare.
+
+MEDIC: Vă trimit și la cardiologie, pentru evaluarea hipertensiunii, cu ecografie cardiacă, având în vedere antecedentele tatălui. Și dacă durerea de spate nu cedează în două săptămâni sau apare amorțeala sub genunchi sau slăbiciune în picior, vă trimit la neurologie pentru RMN lombar.
+
+PACIENT: Dacă apare ceva mai rău, ce fac?
+
+MEDIC: Dacă nu mai puteți urina, aveți amorțeală în zona perineului sau piciorul nu vă mai ascultă, mergeți direct la urgență. La fel dacă aveți tensiunea peste 180 cu 110 cu dureri de cap mari sau dureri în piept.
+
+MEDIC: Recomandări: repaus relativ, nu stați întins toată ziua, mișcare ușoară, plimbări scurte. Fără ridicat greutăți. Dietă cu puțină sare, fără mezeluri și murături, mai puțin pâine și dulciuri, încercați să slăbiți. Și vă rog serios să vă gândiți la renunțat la fumat, vă pot ajuta cu un program dacă vreți.
+
+PACIENT: O să încerc. Mai am nevoie de ceva pentru medicul de la medicina muncii?
+
+MEDIC: Vă fac o scrisoare medicală pentru medicul de medicina muncii, cu diagnosticele și tratamentul început, să știe că sunteți luat în evidență. Și adeverința medicală pentru permis, că sunteți înscris pe lista mea și că aveți hipertensiune în tratament.
+
+MEDIC: Control peste o săptămână pentru spate și concediu, și peste o lună cu analizele și caietul cu tensiunile.
+
+PACIENT: Mulțumesc mult, doamna doctor.
+
+MEDIC: Sănătate. Și nu uitați, fără baxuri!

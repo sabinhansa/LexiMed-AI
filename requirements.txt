@@ -7,6 +7,8 @@ fastapi
 uvicorn
 python-multipart
 streamlit
+# Native desktop window for the Mac app (desktop.py)
+pywebview
 
 # Speech to text (CTranslate2 ships native wheels for Apple Silicon)
 faster-whisper

@@ -29,6 +29,7 @@ from src import config
 ROOT = Path(os.environ.get("LEXIMED_STORE") or config.DATA_DIR)
 PATIENTS = ROOT / "patients"
 CONSULTS = ROOT / "consultations"
+TRASH = ROOT / "trash"  # deleted consultations, kept so a delete can be undone
 PROFILE = ROOT / "doctor_profile.json"
 
 _lock = threading.RLock()
@@ -250,6 +251,88 @@ def set_status(cid: str, status: str, **extra: Any) -> Dict[str, Any]:
         meta.update(extra)
         save_meta(meta)
         return meta
+
+
+FINISHED = ("gata", "eroare")
+
+
+def trash_consultation(cid: str) -> Dict[str, Any]:
+    """Delete a consultation: unlink it from its patient and move its folder to trash/."""
+    import shutil
+
+    with _lock:
+        meta = get_meta(cid)
+        if meta is None:
+            raise KeyError(cid)
+        if meta.get("status") not in FINISHED:
+            raise RuntimeError("busy")
+        if meta.get("patient_id"):
+            detach_consultation(meta["patient_id"], cid)
+        TRASH.mkdir(parents=True, exist_ok=True)
+        dest = TRASH / _safe(cid)
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.move(str(consult_dir(cid)), str(dest))
+        return meta
+
+
+def restore_consultation(cid: str) -> Dict[str, Any]:
+    """Undo trash_consultation: move the folder back and relink it, in date order."""
+    import shutil
+
+    with _lock:
+        src = TRASH / _safe(cid)
+        if not src.exists():
+            raise KeyError(cid)
+        shutil.move(str(src), str(consult_dir(cid)))
+        meta = get_meta(cid) or {}
+        pid = meta.get("patient_id")
+        patient = get_patient(pid) if pid else None
+        if patient is not None:
+            ids = [c for c in patient["consultations"] if c != cid] + [cid]
+            dated = {c: (get_meta(c) or {}).get("created_at", "") for c in ids}
+            patient["consultations"] = sorted(ids, key=lambda c: dated[c], reverse=True)
+            patient["updated_at"] = now()
+            _write(_patient_path(pid), patient)
+        return meta
+
+
+def trash_patient(pid: str) -> Dict[str, Any]:
+    """Delete a patient and all their consultations into trash/patients/<pid>/."""
+    import shutil
+
+    with _lock:
+        patient = get_patient(pid)
+        if patient is None:
+            raise KeyError(pid)
+        cids = [c for c in patient.get("consultations", []) if consult_dir(c).exists()]
+        if any((get_meta(c) or {}).get("status") not in FINISHED for c in cids):
+            raise RuntimeError("busy")
+        box = TRASH / "patients" / _safe(pid)
+        if box.exists():
+            shutil.rmtree(box)
+        (box / "consultations").mkdir(parents=True)
+        for c in cids:
+            shutil.move(str(consult_dir(c)), str(box / "consultations" / _safe(c)))
+        shutil.move(str(_patient_path(pid)), str(box / "patient.json"))
+        return patient
+
+
+def restore_patient(pid: str) -> Dict[str, Any]:
+    """Undo trash_patient."""
+    import shutil
+
+    with _lock:
+        box = TRASH / "patients" / _safe(pid)
+        if not (box / "patient.json").exists():
+            raise KeyError(pid)
+        PATIENTS.mkdir(parents=True, exist_ok=True)
+        CONSULTS.mkdir(parents=True, exist_ok=True)
+        for d in (box / "consultations").iterdir():
+            shutil.move(str(d), str(CONSULTS / d.name))
+        shutil.move(str(box / "patient.json"), str(_patient_path(pid)))
+        shutil.rmtree(box, ignore_errors=True)
+        return get_patient(pid) or {}
 
 
 def get_consultation(cid: str) -> Optional[Dict[str, Any]]:

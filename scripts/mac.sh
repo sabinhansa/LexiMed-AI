@@ -4,6 +4,7 @@
 #   scripts/mac.sh setup            create/update the conda env, pull the LLM
 #   scripts/mac.sh check            check that everything is installed
 #   scripts/mac.sh app              start LexiMed (opens http://127.0.0.1:8000)
+#   scripts/mac.sh window           start LexiMed in its own window (no browser)
 #   scripts/mac.sh dev              same, and the page reloads when web/ changes
 #   scripts/mac.sh classic          the old Streamlit page
 #   scripts/mac.sh bundle [dir]     make LexiMed.app (default ~/Applications) to start from Dock/Launchpad
@@ -81,8 +82,9 @@ cmd_setup() {
   echo ">> Done. Next: scripts/mac.sh check, then scripts/mac.sh app"
 }
 
-# A double-clickable LexiMed.app with the app icon. It starts the server from this
-# checkout (or just opens the page if it is already running). Quit it from the Dock.
+# A double-clickable LexiMed.app with the app icon. It opens LexiMed in its own
+# window (desktop.py) and starts the server from this checkout if needed.
+# Closing the window or Cmd+Q quits.
 cmd_bundle() {
   local dest="${1:-$HOME/Applications}"
   local app="$dest/LexiMed.app"
@@ -112,12 +114,37 @@ PLIST
 #!/bin/bash
 # Started from Finder the PATH is bare: add Homebrew so Ollama and conda are found.
 export PATH="/opt/homebrew/bin:/usr/local/bin:\$PATH"
-URL="http://127.0.0.1:$port"
-if curl -fsS -o /dev/null "\$URL/"; then open "\$URL"; exit 0; fi
+# Codex CLI installed with npm under nvm: add the newest Node's bin folder.
+for d in \$(ls -d "\$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V); do PATH="\$d:\$PATH"; done
+[ -d "\$HOME/.npm-global/bin" ] && PATH="\$HOME/.npm-global/bin:\$PATH"
+export PATH
+export LEXIMED_PORT="$port"
 mkdir -p "\$HOME/Library/Logs"
-exec "$ROOT/scripts/mac.sh" app >> "\$HOME/Library/Logs/LexiMed.log" 2>&1
+exec "$ROOT/scripts/mac.sh" window >> "\$HOME/Library/Logs/LexiMed.log" 2>&1
 LAUNCH
   chmod +x "$app/Contents/MacOS/LexiMed"
+  # macOS only asks for folder access (Documents, Desktop, microphone) on behalf of
+  # a real, signed binary, not a shell script: compile a tiny launcher when we can.
+  if xcrun -f clang >/dev/null 2>&1; then
+    mv "$app/Contents/MacOS/LexiMed" "$app/Contents/Resources/launch.sh"
+    local src; src="$(mktemp -t leximed).c"
+    cat > "$src" <<'CSRC'
+#include <unistd.h>
+#include <mach-o/dyld.h>
+#include <libgen.h>
+#include <stdio.h>
+int main(void) {
+  char exe[4096], script[4200]; uint32_t n = sizeof exe;
+  if (_NSGetExecutablePath(exe, &n) != 0) return 1;
+  snprintf(script, sizeof script, "%s/../Resources/launch.sh", dirname(exe));
+  execl("/bin/bash", "bash", script, (char *)0);
+  perror("LexiMed"); return 1;
+}
+CSRC
+    xcrun clang -O2 -o "$app/Contents/MacOS/LexiMed" "$src" && rm -f "$src"
+  fi
+  xattr -cr "$app" 2>/dev/null || true
+  codesign --force --deep -s - "$app" >/dev/null 2>&1 || true
   touch "$app"
   echo ">> Done. Open it from Launchpad or Finder, or drag it to the Dock. Log: ~/Library/Logs/LexiMed.log"
 }
@@ -126,10 +153,11 @@ case "${1:-}" in
   setup) cmd_setup ;;
   check) shift; run_in_env scripts/check_env.py "$@" ;;
   app)   shift; run_in_env server.py "$@" ;;
+  window) shift; run_in_env desktop.py "$@" ;;
   dev)   shift; export LEXIMED_DEV=1; run_in_env server.py "$@" ;;
   classic) shift; find_conda; p="$(env_prefix)"; [ -n "$p" ] || die "run setup first"
          lib_paths "$p"; exec "$p/bin/python" -m streamlit run app.py "$@" ;;
   cli)   shift; run_in_env main.py "$@" ;;
   bundle) shift; cmd_bundle "$@" ;;
-  *) sed -n '2,13p' "$0"; exit 1 ;;
+  *) sed -n '2,14p' "$0"; exit 1 ;;
 esac

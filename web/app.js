@@ -75,6 +75,7 @@ const demo = (() => {
   const card = p => { const last = consults[p.consultations[0]]; return {id: p.id, name: name(p), cnp: p.cnp, varsta: p.varsta, sex: p.sex, visits: p.consultations.length, last_visit: last?.created_at || '', last_summary: last?.summary || ''}; };
   const fold = s => (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
   let n = 10;
+  const demoBin = {};
   function runDemo(c, transcriptText) {
     const steps = [['transcriere', 1300], ['codex', 2600], ['documente', 900], ['gata', 0]];
     let t = 500;
@@ -109,6 +110,12 @@ const demo = (() => {
         const q = fold(new URLSearchParams(qs).get('q') || ''), dg = q.replace(/\D/g, '');
         return patients.filter(p => !q || fold(name(p)).includes(q) || (dg && p.cnp.includes(dg))).map(card);
       }
+      if (seg[0] === 'patients' && seg[1] && method === 'DELETE') {
+        const i = patients.findIndex(x => x.id === seg[1]);
+        demoBin[seg[1]] = patients.splice(i, 1)[0];
+        return {ok: true};
+      }
+      if (seg[0] === 'patients' && seg[2] === 'restore') { patients.unshift(demoBin[seg[1]]); delete demoBin[seg[1]]; return {ok: true}; }
       if (seg[0] === 'patients' && seg[1]) {
         const p = patients.find(x => x.id === seg[1]);
         if (method === 'PATCH') Object.assign(p, body);
@@ -129,6 +136,18 @@ const demo = (() => {
         if (method === 'DELETE') { delete c.edits[k]; delete doc.edited; }
         c.documents = docs;
         return metaOf(c);
+      }
+      if (seg[0] === 'consultations' && seg[1] && !seg[2] && method === 'DELETE') {
+        const c = consults[seg[1]], p = patients.find(x => x.id === c.patient_id);
+        if (p) p.consultations = p.consultations.filter(id => id !== c.id);
+        c.deleted = true;
+        return {ok: true, patient_id: c.patient_id};
+      }
+      if (seg[0] === 'consultations' && seg[2] === 'restore') {
+        const c = consults[seg[1]], p = patients.find(x => x.id === c.patient_id);
+        delete c.deleted;
+        if (p) p.consultations = [...p.consultations, c.id].sort((a, b) => consults[b].created_at.localeCompare(consults[a].created_at));
+        return {ok: true, patient_id: c.patient_id};
       }
       if (seg[0] === 'consultations' && seg[2] === 'retry') { consults[seg[1]].status = 'salvat'; runDemo(consults[seg[1]]); return metaOf(consults[seg[1]]); }
       if (seg[0] === 'consultations') { const c = consults[seg[1]]; return {...metaOf(c), transcript: c.transcript || '', record: c.record || null, edits: c.edits || {}}; }
@@ -189,6 +208,7 @@ const api = {
   put: (p, b) => api.call('PUT', p, b),
   post: (p, b) => api.call('POST', p, b),
   patch: (p, b) => api.call('PATCH', p, b),
+  del: p => api.call('DELETE', p),
 };
 
 /* ------------------------------------------------------------------ */
@@ -298,7 +318,11 @@ async function startRecording() {
     R.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, channelCount: 1}});
   } catch (e) {
     if (api.real) {
-      toast('Microfonul nu este permis. Permiteți accesul din setările browserului, apoi încercați din nou.', 'err');
+      if (window.pywebview?.api?.open_mic_settings) {
+        // macOS asks only once; after a refusal open the Microphone page of System Settings.
+        window.pywebview.api.open_mic_settings();
+        toast('Activați LexiMed la Microfon, apoi apăsați din nou.', 'err');
+      } else toast('Microfonul nu este permis. Permiteți accesul din setările browserului, apoi încercați din nou.', 'err');
       return;
     }
     R.sim = true; R.stream = null;
@@ -547,6 +571,7 @@ function pulse(el) {
 /* Consultation result                                                 */
 /* ------------------------------------------------------------------ */
 const BACK = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+const BIN = '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 const actMeta = k => S.acts[k] || {key: k, label: k, hint: ''};
 const docObj = d => typeof d === 'string' ? actMeta(d) : d;
 
@@ -583,6 +608,7 @@ async function openConsult(cid, {fresh = false} = {}) {
         ${li('Recomandări', r.recomandari)}${one('Control', r.control)}
       </div></details>
       <details class="more"><summary>Transcriere completă</summary><div class="body"><p class="transcript">${esc(c.transcript)}</p></div></details>
+      <button type="button" class="btn danger-quiet" data-del="${esc(c.id)}">${BIN}Șterge consultația</button>
     </div>`);
   if (fresh) {
     const sum = $('#summary');
@@ -593,6 +619,70 @@ async function openConsult(cid, {fresh = false} = {}) {
 /* ------------------------------------------------------------------ */
 /* Patient                                                             */
 /* ------------------------------------------------------------------ */
+/* Delete a consultation. It goes to trash on the server, so the toast can undo it. */
+async function deleteConsult(cid, trigger) {
+  const item = trigger.closest('.tl');
+  trigger.disabled = true;
+  let res;
+  try { res = await api.del(`/api/consultations/${encodeURIComponent(cid)}`); }
+  catch (err) { trigger.disabled = false; return toast(err.message, 'err'); }
+  const pid = res.patient_id;
+  if (item) {
+    // Fold the card away, then let the rest of the timeline close the gap.
+    const h = item.offsetHeight;
+    item.style.overflow = 'hidden';
+    await anim(item, [{opacity: 1, height: h + 'px', marginBottom: getComputedStyle(item).marginBottom},
+                      {opacity: 0, height: '0px', marginBottom: '0px'}],
+               {duration: 260, easing: E.inout}).finished;
+    item.remove();
+    const left = document.querySelectorAll('.timeline .tl').length;
+    const h2 = [...document.querySelectorAll('.h2')].find(x => x.textContent.startsWith('Istoric'));
+    if (h2) h2.textContent = `Istoric · ${left} ${left === 1 ? 'consultație' : 'consultații'}`;
+    if (!left) document.querySelector('.timeline')?.insertAdjacentHTML('afterend', '<p class="empty">Nicio consultație încă.</p>');
+  } else if (pid) await openPatient(pid);
+  else await goHome();
+  loadPatients({animate: false});
+  toast('Consultația a fost ștearsă.', 'ok', 'Anulează', async () => {
+    try {
+      await api.post(`/api/consultations/${encodeURIComponent(cid)}/restore`);
+      await loadPatients({animate: false});
+      if (pid && (S.view === 'patient' || S.view === 'consult') && S.current === pid) await openPatient(pid);
+      else if (S.view === 'home') await goHome();
+      toast('Consultația a fost recuperată.', 'ok');
+    } catch (err) { toast(err.message, 'err'); }
+  });
+}
+
+/* Delete a patient: ask first (it takes all their consultations), then offer Undo. */
+async function confirmDeletePatient(trigger) {
+  const p = S.patientDetail, n = p.visits.length;
+  await openPop(trigger, `<h2>Ștergeți pacientul?</h2>
+    <p class="sub">Se șterg <b>${esc(p.name || 'pacientul')}</b> și ${n === 1 ? 'consultația sa' : `toate cele ${n} consultații ale sale`}, cu actele generate.</p>
+    <div class="row-end"><button class="btn" type="button" id="delPNo">Renunță</button><button class="btn danger" type="button" id="delPYes">${BIN}Șterge</button></div>`);
+}
+async function deletePatient() {
+  const p = S.patientDetail, pid = p.id;
+  try { await api.del(`/api/patients/${encodeURIComponent(pid)}`); }
+  catch (err) { await closeLayer(); return toast(err.message, 'err'); }
+  await closeLayer();
+  const row = document.querySelector(`.prow[data-pid="${CSS.escape(pid)}"]`)?.closest('li');
+  if (row) {
+    row.style.overflow = 'hidden';
+    await anim(row, [{opacity: 1, height: row.offsetHeight + 'px'}, {opacity: 0, height: '0px'}], {duration: 260, easing: E.inout}).finished;
+  }
+  S.current = null;
+  await loadPatients({animate: false});
+  await goHome();
+  toast(`${p.name || 'Pacientul'} a fost șters.`, 'ok', 'Anulează', async () => {
+    try {
+      await api.post(`/api/patients/${encodeURIComponent(pid)}/restore`);
+      await loadPatients({animate: false});
+      await openPatient(pid);
+      toast('Pacientul a fost recuperat.', 'ok');
+    } catch (err) { toast(err.message, 'err'); }
+  });
+}
+
 async function openPatient(pid) {
   const p = await api.get(`/api/patients/${pid}`);
   S.view = 'patient'; S.current = pid; markCurrentRow(); setFocusMode(false);
@@ -605,6 +695,7 @@ async function openPatient(pid) {
         <div class="acts">
           <button class="btn primary" type="button" id="recFor"><i class="dot"></i>Consultație nouă</button>
           <button class="btn" type="button" id="editP">Corectează datele</button>
+          <button class="icon-btn danger-icon" type="button" id="delP" aria-label="Șterge pacientul" title="Șterge pacientul">${BIN}</button>
         </div>
       </div>
       <h2 class="h2">Istoric · ${p.visits.length} ${p.visits.length === 1 ? 'consultație' : 'consultații'}</h2>
@@ -612,6 +703,7 @@ async function openPatient(pid) {
         <li class="tl" style="--i:${i}">
           <div class="date">${esc(dayLabel(v.created_at))}<span>${esc(timeLabel(v.created_at))}</span></div>
           <div class="card" data-cid="${esc(v.id)}" role="button" tabindex="0">
+            ${['gata', 'eroare'].includes(v.status) ? `<button type="button" class="del" data-del="${esc(v.id)}" aria-label="Șterge consultația" title="Șterge consultația">${BIN}</button>` : ''}
             ${v.status !== 'gata' ? `<span class="tag ${STATUS[v.status]?.[1] || ''}">${esc(STATUS[v.status]?.[0] || v.status)}</span>` : ''}
             <div>${esc(v.summary || '')}</div>
             <div class="chips">${(v.documents || []).map(docObj).map(d => `<button type="button" class="chip" data-cid="${esc(v.id)}" data-key="${esc(d.key)}">${esc(d.label)}</button>`).join('')}</div>
@@ -807,6 +899,15 @@ async function openDoc(trigger, cid, key) {
       setTimeout(() => f.remove(), 1000);
       return;
     }
+    if (window.pywebview?.api?.print_doc) {
+      // Mac app: the macOS print panel, from the same PDF the PDF button saves.
+      (async () => {
+        if (V.dirty && !(await V.save({quiet: true}))) return;
+        try { await window.pywebview.api.print_doc(src); }
+        catch (err) { toast(`Tipărirea nu a pornit. (${err.message || err})`, 'err'); }
+      })();
+      return;
+    }
     try { frame().contentWindow.focus(); frame().contentWindow.print(); }
     catch { toast('Tipărirea nu a pornit. Apăsați Cmd+P în document.', 'err'); }
   };
@@ -814,6 +915,15 @@ async function openDoc(trigger, cid, key) {
     if (!api.real) return toast('PDF-ul se salvează din aplicația de pe Mac.');
     if (V.dirty && !(await V.save({quiet: true}))) return;
     const btn = $('#pdfDoc', el); btn.disabled = true;
+    if (window.pywebview?.api?.save_pdf) {
+      // Mac app: the macOS Save dialog, opened in Downloads.
+      try {
+        const where = await window.pywebview.api.save_pdf(src);
+        if (where) toast(`PDF salvat: ${where.split('/').pop()}`, 'ok');
+      } catch (err) { toast(`PDF-ul nu s-a putut face. (${err.message || err})`, 'err'); }
+      finally { btn.disabled = false; }
+      return;
+    }
     try {
       const r = await fetch(`${src}/pdf`, {cache: 'no-store'});
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Eroare ${r.status}`);
@@ -1044,6 +1154,9 @@ document.addEventListener('click', async e => {
   if (t.id === 'settingsBtn') return layer?.trigger === t ? closeLayer() : openSettings(t);
   if (t.id === 'usageBtn') return layer?.trigger === t ? closeLayer() : openUsage(t);
   if (t.id === 'editP') return editPatient(t);
+  if (t.id === 'delP') return confirmDeletePatient(t);
+  if (t.id === 'delPYes') return deletePatient();
+  if (t.id === 'delPNo') return closeLayer();
   if (t.id === 'closeV') return closeLayer();
   if (layer?.kind === 'viewer') {
     const V = layer.doc;
@@ -1066,6 +1179,7 @@ document.addEventListener('click', async e => {
     api.put('/api/settings', {text_size: big ? 'big' : 'normal'}).catch(() => {});
     return;
   }
+  if (t.dataset.del) { e.stopPropagation(); return deleteConsult(t.dataset.del, t); }
   if (t.classList.contains('doc') || t.classList.contains('chip')) { e.stopPropagation(); return openDoc(t, t.dataset.cid, t.dataset.key); }
   if (t.dataset.cid && t.matches('.tl .card')) return openConsult(t.dataset.cid);
   if (t.dataset.pid) return openPatient(t.dataset.pid);
@@ -1170,3 +1284,36 @@ setTimeout(bootDone, 8000); // never keep the doctor behind the splash
   }
 })().finally(bootDone);
 }
+
+/* ------------------------------------------------------------------ */
+/* Window resizing: sizes follow the window fluidly (see app.css), and */
+/* cards that move to another row or column glide there, no snapping.  */
+/* ------------------------------------------------------------------ */
+(() => {
+  const SEL = '.docs > *, .said > *, .visit, .prow, .tl > *';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let last = new Map(), raf = 0, prev = 0;
+  const where = el => {
+    const r = el.getBoundingClientRect(), p = el.parentElement.getBoundingClientRect();
+    return [r.left - p.left, r.top - p.top];
+  };
+  const measure = () => { last = new Map(); document.querySelectorAll(SEL).forEach(el => last.set(el, where(el))); };
+  addEventListener('resize', () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const now = performance.now(), fresh = now - prev < 400;
+      prev = now;
+      if (fresh && !calm.matches) {
+        document.querySelectorAll(SEL).forEach(el => {
+          const a = last.get(el); if (!a) return;
+          const b = where(el), dx = a[0] - b[0], dy = a[1] - b[1];
+          if (Math.abs(dx) + Math.abs(dy) < 24) return;
+          el.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}],
+                     {duration: 280, easing: 'cubic-bezier(.22,.8,.24,1)'});
+        });
+      }
+      measure();
+    });
+  });
+})();

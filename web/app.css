@@ -31,7 +31,8 @@
   --r:16px;
   /* App mark: black tile, white sheet, red cross. Dark mode inverts tile and sheet. */
   --mk-tile:#121a26;--mk-fg:#ffffff;--mk-red:#d92d3a;--mk-fold:#d7dbe1;--mk-line:#c9ced6;
-  font-size:18px;
+  /* Text grows a little with the window, so a maximized window is not mostly empty */
+  font-size:clamp(18px,calc(11px + .55vw),22px);
 }
 :root[data-theme=dark]{
   color-scheme:dark;
@@ -47,7 +48,7 @@
 /* Theme change with View Transitions: the new theme opens as a circle from the button */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){z-index:2}
-:root.big{font-size:20.5px}
+:root.big{font-size:clamp(20.5px,calc(13px + .6vw),25px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 "Atkinson Hyperlegible",-apple-system,"Segoe UI",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -94,7 +95,7 @@ svg{display:block}
 .pill:hover,.icon-btn:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
 
 /* ---------- Shell ---------- */
-.shell{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100% - 68px)}
+.shell{display:grid;grid-template-columns:clamp(272px,22vw,400px) minmax(0,1fr);height:calc(100% - 68px)}
 .side{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;padding:18px 14px 0;gap:14px;overflow:hidden;transition:opacity .35s var(--inout),filter .35s var(--inout)}
 body.focus .side,body.focus .top{opacity:.28;filter:saturate(.4);pointer-events:none}
 main{overflow:auto;position:relative;outline:none}
@@ -131,7 +132,7 @@ main{overflow:auto;position:relative;outline:none}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 
 /* ---------- Views ---------- */
-.view{max-width:1040px;margin:0 auto;padding:36px 36px 80px}
+.view{max-width:clamp(1040px,68vw,1480px);margin:0 auto;padding:clamp(24px,3vw,36px) clamp(20px,3.2vw,36px) 80px}
 .settle>*{animation:settle .5s var(--out) both;animation-delay:calc(var(--i,0) * 45ms + 60ms)}
 @keyframes settle{from{opacity:0;transform:translateY(14px) scale(.985)}}
 .eyebrow{font-size:.9rem;color:var(--soft)}
@@ -148,7 +149,7 @@ main{overflow:auto;position:relative;outline:none}
 .for-chip button:hover{background:rgb(0 0 0/.06)}
 
 /* The record orb: drawn as a solid, lit sphere */
-.orb{--s:200px;width:var(--s);height:var(--s);border-radius:50%;border:0;padding:0;position:relative;background:radial-gradient(circle at 34% 28%,#ff8a92 0,#ef3b47 34%,#c3202d 70%,#8f1520 100%);box-shadow:inset 0 -12px 24px rgb(80 0 10/.35),inset 0 10px 18px rgb(255 255 255/.25),0 18px 40px rgb(217 45 58/.35),0 4px 10px rgb(120 10 20/.25);display:grid;place-items:center;color:#fff;transform-origin:50% 60%}
+.orb{--s:clamp(168px,14vw,250px);width:var(--s);height:var(--s);border-radius:50%;border:0;padding:0;position:relative;background:radial-gradient(circle at 34% 28%,#ff8a92 0,#ef3b47 34%,#c3202d 70%,#8f1520 100%);box-shadow:inset 0 -12px 24px rgb(80 0 10/.35),inset 0 10px 18px rgb(255 255 255/.25),0 18px 40px rgb(217 45 58/.35),0 4px 10px rgb(120 10 20/.25);display:grid;place-items:center;color:#fff;transform-origin:50% 60%}
 .orb::before{content:"";position:absolute;inset:-18px;border-radius:50%;border:2px solid color-mix(in srgb,var(--red) 30%,transparent);animation:breathe 3.2s var(--inout) infinite}
 .orb::after{content:"";position:absolute;width:38%;height:20%;left:22%;top:12%;border-radius:50%;background:radial-gradient(ellipse at center,rgb(255 255 255/.55),transparent 70%);transform:rotate(-24deg);pointer-events:none}
 .orb svg{width:68px;height:68px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 2px 2px rgb(0 0 0/.25))}
@@ -156,7 +157,7 @@ main{overflow:auto;position:relative;outline:none}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.06);opacity:.35}}
 .orb-label{font-size:1.6rem;font-weight:700;margin-top:30px}
 .orb-sub{color:var(--soft);max-width:30em;margin:4px 0 6px}
-.recent{width:min(640px,100%);margin-top:40px;text-align:left}
+.recent{width:min(clamp(640px,40vw,900px),100%);margin-top:40px;text-align:left}
 .recent .h2{margin:0 0 10px;font-size:.95rem;color:var(--soft)}
 .vlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .visit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 18px;min-height:72px}
@@ -241,7 +242,21 @@ details.more .body{padding:4px 22px 22px;animation:rise .3s var(--out)}
 .tl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px}
 .tl .date{font-weight:700;padding-top:18px;text-align:right;color:var(--soft);font-size:.92rem}
 .tl .date span{display:block;font-weight:400;font-size:.82rem}
-.tl .card{padding:16px 20px;cursor:pointer}
+.tl .card{padding:16px 20px;cursor:pointer;position:relative}
+/* Delete: a quiet bin in the card corner, clearer on hover */
+.del{position:absolute;top:10px;right:10px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--soft);opacity:.45;transition:opacity .18s var(--out),background-color .18s var(--out),color .18s var(--out)}
+.del svg,.danger-quiet svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tl .card:hover .del,.del:focus-visible{opacity:1}
+.del:hover{background:var(--red-wash);color:var(--red)}
+.tl .card:has(.del) > div:first-of-type{padding-right:34px}
+.danger-quiet{margin-top:28px;display:inline-flex;align-items:center;gap:8px;color:var(--red);border-color:color-mix(in srgb,var(--red) 30%,var(--line));background:none}
+.danger-quiet:hover{background:var(--red-wash)}
+.danger-icon{color:var(--soft)}
+.danger-icon svg{stroke-linecap:round;stroke-linejoin:round}
+.danger-icon:hover{color:var(--red);background:var(--red-wash);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff;display:inline-flex;align-items:center;gap:8px}
+.btn.danger svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.danger:hover{background:color-mix(in srgb,var(--red) 88%,#000)}
 .tl .card:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{border:1px solid var(--line);background:var(--sunk);border-radius:99px;min-height:44px;padding:0 16px;font-size:.88rem;font-weight:700;display:inline-flex;align-items:center;gap:8px}
@@ -257,7 +272,7 @@ details.more .body{padding:4px 22px 22px;animation:rise .3s var(--out)}
 .form input,.form select{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:1rem;color:var(--ink);font-weight:400}
 .form input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-wash)}
 .form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.form .row-end{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.form .row-end,.pop .row-end{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 .meter{display:grid;gap:6px;margin:12px 0}
 .meter .bar{height:12px;border-radius:99px;background:var(--sunk);overflow:hidden}
 .meter .bar i{display:block;height:100%;border-radius:inherit;background:var(--blue);transform-origin:left;animation:grow .7s var(--out) both}
