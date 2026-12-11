@@ -55,25 +55,50 @@ def mac_branding() -> None:
 
 
 def allow_microphone() -> None:
-    """Let the page ask for the microphone.
+    """Let the page use the microphone, with the macOS permission prompt.
 
-    pywebview's WKWebView delegate has no media-capture handler, so recording
-    failed silently. Granting it here hands the decision to macOS, which shows
-    its own "LexiMed would like to access the microphone" prompt the first time.
+    An embedded WKWebView hides navigator.mediaDevices unless its media
+    preferences are switched on, and pywebview has no media-capture handler.
+    With both in place the page's getUserMedia() goes to macOS, which shows its
+    own "LexiMed would like to access the microphone" prompt the first time.
     """
     if sys.platform != "darwin":
         return
+    import objc
     from webview.platforms import cocoa
 
     Base = cocoa.BrowserView.BrowserDelegate
 
+    def enable_media(webview) -> None:
+        prefs = webview.configuration().preferences()
+        for key in ("mediaDevicesEnabled", "mediaStreamEnabled"):
+            try:
+                prefs.setValue_forKey_(True, key)
+            except Exception:
+                pass
+
     class LexiDelegate(Base):
+        # Runs before every page load, so the preferences are on before the page starts.
+        def webView_decidePolicyForNavigationAction_decisionHandler_(self, webview, action, handler):
+            enable_media(webview)
+            objc.super(LexiDelegate, self).webView_decidePolicyForNavigationAction_decisionHandler_(
+                webview, action, handler)
+
         def webView_requestMediaCapturePermissionForOrigin_initiatedByFrame_type_decisionHandler_(
             self, webview, origin, frame, media_type, handler
         ):
             handler(1)  # WKPermissionDecisionGrant: macOS still asks the user
 
     cocoa.BrowserView.BrowserDelegate = LexiDelegate
+
+
+class Bridge:
+    """Called from the page as window.pywebview.api.*"""
+
+    def open_mic_settings(self) -> None:
+        # Only needed if the microphone was refused once: macOS will not ask again.
+        import subprocess
+        subprocess.Popen(["open", "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"])
 
 
 def main() -> None:
@@ -95,7 +120,7 @@ def main() -> None:
     webview.create_window(
         "LexiMed", URL,
         width=1360, height=880, min_size=(980, 640),
-        background_color="#ffffff", text_select=True,
+        background_color="#ffffff", text_select=True, js_api=Bridge(),
     )
     webview.start(private_mode=False, storage_path=str(Path.home() / "Library" / "Application Support" / "LexiMed"))
 

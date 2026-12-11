@@ -298,7 +298,11 @@ async function startRecording() {
     R.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, channelCount: 1}});
   } catch (e) {
     if (api.real) {
-      toast(window.pywebview ? 'Microfonul nu este permis. Deschideți Setări sistem › Confidențialitate și securitate › Microfon, activați LexiMed, apoi încercați din nou.' : 'Microfonul nu este permis. Permiteți accesul din setările browserului, apoi încercați din nou.', 'err');
+      if (window.pywebview?.api?.open_mic_settings) {
+        // macOS asks only once; after a refusal open the Microphone page of System Settings.
+        window.pywebview.api.open_mic_settings();
+        toast('Activați LexiMed la Microfon, apoi apăsați din nou.', 'err');
+      } else toast('Microfonul nu este permis. Permiteți accesul din setările browserului, apoi încercați din nou.', 'err');
       return;
     }
     R.sim = true; R.stream = null;
