@@ -811,6 +811,15 @@ async function openDoc(trigger, cid, key) {
       setTimeout(() => f.remove(), 1000);
       return;
     }
+    if (window.pywebview?.api?.print_doc) {
+      // Mac app: the macOS print panel, from the same PDF the PDF button saves.
+      (async () => {
+        if (V.dirty && !(await V.save({quiet: true}))) return;
+        try { await window.pywebview.api.print_doc(src); }
+        catch (err) { toast(`Tipărirea nu a pornit. (${err.message || err})`, 'err'); }
+      })();
+      return;
+    }
     try { frame().contentWindow.focus(); frame().contentWindow.print(); }
     catch { toast('Tipărirea nu a pornit. Apăsați Cmd+P în document.', 'err'); }
   };
@@ -818,6 +827,15 @@ async function openDoc(trigger, cid, key) {
     if (!api.real) return toast('PDF-ul se salvează din aplicația de pe Mac.');
     if (V.dirty && !(await V.save({quiet: true}))) return;
     const btn = $('#pdfDoc', el); btn.disabled = true;
+    if (window.pywebview?.api?.save_pdf) {
+      // Mac app: the macOS Save dialog, opened in Downloads.
+      try {
+        const where = await window.pywebview.api.save_pdf(src);
+        if (where) toast(`PDF salvat: ${where.split('/').pop()}`, 'ok');
+      } catch (err) { toast(`PDF-ul nu s-a putut face. (${err.message || err})`, 'err'); }
+      finally { btn.disabled = false; }
+      return;
+    }
     try {
       const r = await fetch(`${src}/pdf`, {cache: 'no-store'});
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Eroare ${r.status}`);

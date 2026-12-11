@@ -92,8 +92,61 @@ def allow_microphone() -> None:
     cocoa.BrowserView.BrowserDelegate = LexiDelegate
 
 
+def fetch_pdf(src: str) -> tuple[bytes, str]:
+    """The PDF of a document from the local server, and its suggested file name."""
+    import re
+    from urllib.parse import unquote
+
+    if not src.startswith("/api/"):
+        raise ValueError("bad document path")
+    with urllib.request.urlopen(URL.rstrip("/") + src + "/pdf", timeout=120) as r:
+        cd = r.headers.get("content-disposition") or ""
+        m = re.search(r'filename\*?=(?:UTF-8\'\')?"?([^";]+)', cd, re.I)
+        return r.read(), unquote(m.group(1)) if m else "document.pdf"
+
+
 class Bridge:
-    """Called from the page as window.pywebview.api.*"""
+    """Called from the page as window.pywebview.api.*
+
+    WKWebView cannot print an iframe or save a blob download on its own, so the
+    document buttons go through macOS directly: the native print panel and the
+    native Save dialog.
+    """
+
+    def print_doc(self, src: str) -> bool:
+        import Quartz
+        from AppKit import NSPrintInfo
+        from Foundation import NSData
+        from PyObjCTools import AppHelper
+        from webview.platforms import cocoa
+
+        data, _ = fetch_pdf(src)
+
+        def run() -> None:
+            doc = Quartz.PDFDocument.alloc().initWithData_(NSData.dataWithBytes_length_(data, len(data)))
+            info = NSPrintInfo.sharedPrintInfo().copy()
+            op = doc.printOperationForPrintInfo_scalingMode_autoRotate_(info, Quartz.kPDFPrintPageScaleToFit, True)
+            window = next(iter(cocoa.BrowserView.instances.values())).window
+            op.runOperationModalForWindow_delegate_didRunSelector_contextInfo_(window, None, None, None)
+
+        AppHelper.callAfter(run)
+        return True
+
+    def save_pdf(self, src: str) -> str:
+        import webview
+
+        data, name = fetch_pdf(src)
+        win = webview.windows[0]
+        chosen = win.create_file_dialog(
+            webview.FileDialog.SAVE, directory=str(Path.home() / "Downloads"), save_filename=name,
+        )
+        if not chosen:
+            return ""
+        path = Path(chosen if isinstance(chosen, str) else chosen[0])
+        if path.suffix.lower() != ".pdf":
+            path = path.with_suffix(".pdf")
+        path.write_bytes(data)
+        return str(path)
 
     def open_mic_settings(self) -> None:
         # Only needed if the microphone was refused once: macOS will not ask again.
