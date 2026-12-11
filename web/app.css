@@ -5,21 +5,23 @@
      --in      ease-in, for things leaving
      --spring  overshoot then settle, for follow-through on landings */
 :root{
-  color-scheme:light dark;
-  --bg:light-dark(#fbfaf8,#0e131c);
-  --panel:light-dark(#ffffff,#161d29);
-  --sunk:light-dark(#f2f1ee,#1c2533);
-  --line:light-dark(#e3e1dc,#2a3546);
-  --ink:light-dark(#121a26,#eef2f7);
-  --soft:light-dark(#4d5869,#a9b4c4);
-  --blue:light-dark(#1f4fd1,#6d94ff);
-  --blue-ink:light-dark(#173a9b,#a9c0ff);
-  --blue-wash:light-dark(#e9eefc,#1b2747);
-  --red:light-dark(#d92d3a,#ff5c67);
-  --red-wash:light-dark(#fdecee,#3a1a20);
-  --ok:light-dark(#18864b,#45c97f);
-  --ok-wash:light-dark(#e6f5ec,#123323);
-  --warn:light-dark(#9a5b00,#ffb547);
+  /* Light is the default: a white page. Dark is a choice the doctor makes. */
+  color-scheme:light;
+  --bg:#ffffff;
+  --panel:#ffffff;
+  --sunk:#f3f4f6;
+  --line:#e3e6eb;
+  --ink:#121a26;
+  --soft:#4d5869;
+  --blue:#1f4fd1;
+  --blue-ink:#173a9b;
+  --blue-wash:#eaf0fd;
+  --red:#d92d3a;
+  --red-wash:#fdecee;
+  --ok:#18864b;
+  --ok-wash:#e6f5ec;
+  --warn:#9a5b00;
+  --desk:#eceef1;
   --shadow:0 1px 2px rgb(15 25 40/.06),0 4px 14px rgb(15 25 40/.07);
   --lift:0 2px 4px rgb(15 25 40/.08),0 14px 34px rgb(15 25 40/.14);
   --out:cubic-bezier(.22,1,.36,1);
@@ -29,8 +31,19 @@
   --r:16px;
   font-size:18px;
 }
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0e131c;--panel:#161d29;--sunk:#1f2836;--line:#2c3748;--ink:#eef2f7;--soft:#a9b4c4;
+  --blue:#6d94ff;--blue-ink:#a9c0ff;--blue-wash:#1b2747;--red:#ff5c67;--red-wash:#3a1a20;
+  --ok:#45c97f;--ok-wash:#123323;--warn:#ffb547;--desk:#0a0e15;
+  --shadow:0 1px 2px rgb(0 0 0/.3),0 4px 14px rgb(0 0 0/.25);
+  --lift:0 2px 4px rgb(0 0 0/.35),0 14px 34px rgb(0 0 0/.45);
+}
+/* Theme change without View Transitions: colours glide instead of snapping */
+:root.theming *,:root.theming *::before,:root.theming *::after{transition:background-color .35s var(--inout),border-color .35s var(--inout),color .35s var(--inout),fill .35s,stroke .35s!important}
+/* Theme change with View Transitions: the new theme opens as a circle from the button */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
 :root.big{font-size:20.5px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -57,6 +70,12 @@ svg{display:block}
 .ring-fg{stroke:var(--blue);stroke-linecap:round;stroke-dasharray:88;stroke-dashoffset:88;transition:stroke-dashoffset .8s var(--out),stroke .3s}
 .icon-btn{width:52px;height:52px;display:grid;place-items:center;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
 .icon-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
+.theme-btn svg{transition:transform .5s var(--spring),opacity .25s var(--out)}
+.theme-btn{position:relative;overflow:hidden}
+.theme-btn .sun,.theme-btn .moon{position:absolute}
+.theme-btn .moon{transform:rotate(-90deg) scale(.4);opacity:0}
+:root[data-theme=dark] .theme-btn .sun{transform:rotate(90deg) scale(.4);opacity:0}
+:root[data-theme=dark] .theme-btn .moon{transform:none;opacity:1}
 .switch-wrap{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--soft);padding-left:4px}
 
 /* Switch: the knob stretches 12% while it travels, then settles */
@@ -78,6 +97,8 @@ main{overflow:auto;position:relative;outline:none}
 .btn:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
 .btn.primary{background:var(--blue);border-color:transparent;color:#fff;box-shadow:0 1px 0 rgb(255 255 255/.25) inset,0 6px 18px color-mix(in srgb,var(--blue) 35%,transparent)}
 .btn.primary:hover{background:color-mix(in srgb,var(--blue) 88%,#000)}
+:root[data-theme=dark] .btn.primary,:root[data-theme=dark] .btn.danger{color:#0b1220}
+:root[data-theme=dark] .btn.danger .dot{background:#0b1220}
 .btn.danger{background:var(--red);color:#fff;border-color:transparent}
 .btn.ghost{background:transparent;box-shadow:none}
 .btn.block{width:100%}
@@ -258,12 +279,12 @@ details.more .body{padding:4px 22px 22px;animation:rise .3s var(--out)}
 .viewer{position:fixed;z-index:30;inset:24px max(24px,calc(50vw - 470px));background:var(--panel);border-radius:18px;box-shadow:0 30px 80px rgb(0 0 0/.35);display:flex;flex-direction:column;overflow:hidden;transform-origin:0 0}
 .viewer header{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 24px;border-bottom:1px solid var(--line)}
 .viewer header h2{flex:1;font-size:1.15rem}
-.viewer .vbody{flex:1;background:#e9e7e2;overflow:auto;padding:24px}
+.viewer .vbody{flex:1;background:var(--desk);overflow:auto;padding:24px}
 .viewer iframe,.viewer .sheet{display:block;width:100%;max-width:820px;margin:0 auto;min-height:100%;background:#fff;border:0;box-shadow:0 2px 12px rgb(0 0 0/.18);color:#000}
 .viewer iframe{height:100%}
 .sheet{padding:34px 40px;font:13px/1.5 Arial,sans-serif}
 .sheet h1{text-align:center;font-size:17px;margin:8px 0 14px}
-.sheet .f{border:1px solid #000;padding:6px 9px;margin-bottom:6px}
+.sheet .f{white-space:pre-line;border:1px solid #000;padding:6px 9px;margin-bottom:6px}
 .sheet .f b{display:block;font-size:11.5px}
 .sheet .hd{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;font-size:11.5px}
 .vtools{display:flex;gap:10px}
@@ -311,6 +332,7 @@ details.more .body{padding:4px 22px 22px;animation:rise .3s var(--out)}
   .home,.rec{min-height:auto;padding-top:40px}
   .viewer{inset:10px}
 }
+@media(max-width:480px){.brand span{display:none}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }

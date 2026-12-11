@@ -75,6 +75,14 @@ The first time, Safari or Chrome asks for the microphone: allow it for
    brings back what Codex wrote.
 
 Fill in your cabinet details once under the gear icon: they go on every act.
+The page is white by default; the moon button in the top bar switches to dark
+mode and the choice is remembered.
+
+To try the app before the first real consultation, load five sample patients
+(full Romanian consultations, treatments and acts, not real people):
+`python scripts/seed_demo.py` inside the `leximed` env. It refuses if patients
+already exist; delete `data/` to start clean.
+
 `scripts/mac.sh dev` does the same and reloads the page whenever a file in
 `web/` changes, so you can watch interface edits live. The old Streamlit page
 is still there as `scripts/mac.sh classic`.

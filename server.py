@@ -52,7 +52,7 @@ def get_settings() -> Dict[str, Any]:
     base = {"backend": os.environ.get("LEXIMED_LLM_BACKEND", "auto"),
             "codex_model": os.environ.get("LEXIMED_CODEX_MODEL", ""),
             "effort": os.environ.get("LEXIMED_CODEX_EFFORT", "low"),
-            "text_size": "normal"}
+            "text_size": "normal", "theme": "light"}
     try:
         base.update(json.loads(SETTINGS.read_text(encoding="utf-8")))
     except (OSError, json.JSONDecodeError):
@@ -294,7 +294,7 @@ def settings() -> Any:
 @app.put("/api/settings")
 def save_settings(body: Dict[str, Any]) -> Any:
     s = get_settings()
-    for k in ("backend", "codex_model", "effort", "text_size"):
+    for k in ("backend", "codex_model", "effort", "text_size", "theme"):
         if k in body:
             s[k] = str(body[k] or "")
     if s["backend"] not in BACKENDS:

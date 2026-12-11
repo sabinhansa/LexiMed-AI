@@ -1,0 +1,688 @@
+{
+ "note": "Sample patients for the preview and for scripts/seed_demo.py. Not real people. Treatments follow common Romanian family-medicine practice.",
+ "profile": {
+  "nume_medic": "Dr. Ana Popescu",
+  "cod_parafa": "A12345",
+  "specialitate": "Medicină de familie",
+  "unitate": "CMI Dr. Popescu Ana",
+  "adresa_unitate": "Str. Lalelelor nr. 12, Sector 2, București",
+  "cui": "12345678",
+  "casa_asigurari": "CAS Municipiul București",
+  "nr_contract": "MF-1024"
+ },
+ "patients": [
+  {
+   "id": "p1",
+   "nume": "Ionescu",
+   "prenume": "Maria",
+   "cnp": "2650314400123",
+   "data_nasterii": "14.03.1965",
+   "varsta": "61",
+   "sex": "F",
+   "adresa": "Str. Teilor nr. 4, ap. 12, Sector 2, București"
+  },
+  {
+   "id": "p2",
+   "nume": "Dumitrescu",
+   "prenume": "Andrei",
+   "cnp": "1780922400456",
+   "data_nasterii": "22.09.1978",
+   "varsta": "48",
+   "sex": "M",
+   "adresa": "Str. Fabricii nr. 18, Sector 6, București"
+  },
+  {
+   "id": "p3",
+   "nume": "Stan",
+   "prenume": "Elena",
+   "cnp": "2920506410037",
+   "data_nasterii": "06.05.1992",
+   "varsta": "34",
+   "sex": "F",
+   "adresa": "Bd. Dacia nr. 41, Sector 1, București"
+  },
+  {
+   "id": "p4",
+   "nume": "Popa",
+   "prenume": "Gheorghe",
+   "cnp": "1490101400789",
+   "data_nasterii": "01.01.1949",
+   "varsta": "77",
+   "sex": "M",
+   "adresa": "Șos. Mihai Bravu nr. 210, Sector 3, București"
+  },
+  {
+   "id": "p5",
+   "nume": "Neagu",
+   "prenume": "Matei",
+   "cnp": "5200815400214",
+   "data_nasterii": "15.08.2020",
+   "varsta": "6",
+   "sex": "M",
+   "adresa": "Str. Ion Câmpineanu nr. 7, Sector 1, București"
+  }
+ ],
+ "consultations": [
+  {
+   "id": "c1",
+   "patient_id": "p1",
+   "days_ago": 0,
+   "time": "09:20",
+   "duration_s": 664,
+   "documents": [
+    "fisa_consultatie",
+    "reteta",
+    "trimitere_clinica",
+    "trimitere_paraclinica"
+   ],
+   "summary": "Pacienta, 61 de ani, cunoscută cu hipertensiune arterială tratată cu amlodipină 5 mg, s-a prezentat pentru cefalee matinală și valori tensionale de 150-160/90-95 mmHg acasă. Medicul a măsurat TA 158/94 mmHg, a stabilit hipertensiune arterială esențială grad 2 insuficient controlată și dislipidemie, a trecut-o pe perindopril/amlodipină 5/5 mg, a adăugat atorvastatină 20 mg și a trimis-o la analize și la cardiologie.",
+   "transcript": "Medic: Bună dimineața, doamna Ionescu. Luați loc. Spuneți-mi ce vă aduce azi.\nPacient: Bună dimineața, doamna doctor. Am dureri de cap dimineața, de vreo două săptămâni. Și mi-am măsurat tensiunea acasă, am avut 150, 160 cu 95.\nMedic: În fiecare zi?\nPacient: Aproape în fiecare dimineață. Seara e mai bine, pe la 140.\nMedic: Luați amlodipina de 5 miligrame, cum am stabilit anul trecut?\nPacient: Da, una dimineața. N-am uitat-o.\nMedic: Amețeli, dureri în piept, respirați greu la efort, vă umflă picioarele?\nPacient: Nu, în piept nu. Gleznele puțin seara, dar așa am avut mereu.\nMedic: Vedere încețoșată, amorțeli în mână sau în față?\nPacient: Nu.\nMedic: Bine. Pentru fișă: pacienta Ionescu Maria, CNP 2650314400123, 61 de ani, cunoscută cu hipertensiune arterială din 2019, în tratament cu amlodipină 5 miligrame. Vine pentru cefalee matinală de două săptămâni și valori tensionale la domiciliu de 150-160 cu 90-95.\nMedic: Vă măsor tensiunea la ambele brațe. Brațul stâng 158 cu 94. Brațul drept 154 cu 92. Puls 78 pe minut, regulat.\nMedic: Vă ascult. Zgomote cardiace ritmice, fără sufluri. Murmur vezicular prezent bilateral, fără raluri. Fără edeme gambiere semnificative. Greutate 78 de kilograme, înălțime 1,63, indice de masă corporală 29,4.\nMedic: Am făcut și electrocardiograma: ritm sinusal, 76 pe minut, fără modificări de fază terminală.\nPacient: E grav?\nMedic: Nu e o urgență, dar tensiunea nu e controlată cu tratamentul de acum. Ultimele analize, de acum un an, aveau colesterolul LDL 162, deci și colesterolul e mare.\nMedic: Diagnosticul: hipertensiune arterială esențială grad 2, insuficient controlată sub tratament. Dislipidemie.\nMedic: Schimbăm tratamentul. În loc de amlodipină simplă luați o tabletă combinată, perindopril cu amlodipină 5 pe 5 miligrame, o tabletă dimineața. Amlodipina veche n-o mai luați, este inclusă.\nPacient: Deci una singură dimineața.\nMedic: Exact. Și seara atorvastatină 20 de miligrame, o tabletă. Vă scriu rețeta pe 30 de zile, câte 30 de tablete din fiecare.\nMedic: Vă dau trimitere la analize: hemoleucogramă, glicemie, colesterol total, LDL, HDL, trigliceride, creatinină cu rata de filtrare, acid uric, sodiu și potasiu, TGP, sumar de urină și microalbuminurie. Le faceți peste trei săptămâni, pe nemâncate.\nMedic: Și vă dau bilet de trimitere la cardiologie, pentru evaluarea hipertensiunii și ecografie cardiacă. Pe bilet scriu: HTA esențială grad 2 insuficient controlată, cod I10, TA 158 cu 94 sub amlodipină 5 miligrame, EKG ritm sinusal.\nPacient: La cardiologie trebuie să fac programare?\nMedic: Da, la ambulatoriul de specialitate sau la policlinică, cu biletul ăsta. Este valabil 90 de zile.\nMedic: Ce vă rog să faceți: sare mai puțină, sub o linguriță pe zi, fără mezeluri și murături. Mers pe jos 30 de minute pe zi. Măsurați tensiunea dimineața și seara și notați-o într-un caiet.\nMedic: Dacă aveți peste 180 cu 110, durere în piept sau amorțeli, sunați la 112.\nPacient: Bine. Și când revin?\nMedic: Peste patru săptămâni, cu analizele și caietul cu tensiunile.\nPacient: Mulțumesc mult, doamna doctor.",
+   "record": {
+    "rezumat": "Pacienta, 61 de ani, cunoscută cu hipertensiune arterială tratată cu amlodipină 5 mg, s-a prezentat pentru cefalee matinală și valori tensionale de 150-160/90-95 mmHg acasă. Medicul a măsurat TA 158/94 mmHg, a stabilit hipertensiune arterială esențială grad 2 insuficient controlată și dislipidemie, a trecut-o pe perindopril/amlodipină 5/5 mg, a adăugat atorvastatină 20 mg și a trimis-o la analize și la cardiologie.",
+    "pacient": {
+     "nume": "Ionescu",
+     "prenume": "Maria",
+     "cnp": "2650314400123",
+     "data_nasterii": "14.03.1965",
+     "varsta": "61",
+     "sex": "F",
+     "adresa": "Str. Teilor nr. 4, ap. 12, Sector 2, București"
+    },
+    "relatat_de_pacient": [
+     "Cefalee matinală de aproximativ două săptămâni",
+     "Valori tensionale la domiciliu 150-160/90-95 mmHg dimineața, ~140 mmHg seara",
+     "Ia amlodipină 5 mg dimineața, fără omisiuni",
+     "Edeme ușoare de gleznă seara, cunoscute",
+     "Neagă durere toracică, dispnee, tulburări de vedere sau parestezii"
+    ],
+    "constatari_medic": [
+     "TA 158/94 mmHg brațul stâng, 154/92 mmHg brațul drept",
+     "AV 78/min, regulat",
+     "Zgomote cardiace ritmice, fără sufluri; MV prezent bilateral, fără raluri",
+     "Fără edeme gambiere semnificative",
+     "G 78 kg, Î 1,63 m, IMC 29,4",
+     "EKG: ritm sinusal 76/min, fără modificări de fază terminală",
+     "LDL-colesterol 162 mg/dl la analizele de acum un an"
+    ],
+    "diagnostic_medic": "Hipertensiune arterială esențială grad 2, insuficient controlată sub tratament. Dislipidemie.",
+    "tratament": [
+     "Perindopril/Amlodipină 5 mg/5 mg, 1 tb dimineața, 30 de zile (înlocuiește amlodipina 5 mg)",
+     "Atorvastatină 20 mg, 1 tb seara, 30 de zile"
+    ],
+    "recomandari": [
+     "Dietă hiposodată, sub 5 g sare/zi, fără mezeluri și murături",
+     "Mers pe jos 30 de minute zilnic",
+     "Automonitorizarea TA dimineața și seara, notată în jurnal",
+     "Analize peste 3 săptămâni, à jeun",
+     "Evaluare cardiologică cu ecocardiografie",
+     "TA peste 180/110, durere toracică sau deficit neurologic: 112"
+    ],
+    "control": "Peste 4 săptămâni, cu analizele și jurnalul tensional",
+    "citate": [
+     "În loc de amlodipină simplă luați o tabletă combinată, perindopril cu amlodipină 5 pe 5 miligrame",
+     "Și seara atorvastatină 20 de miligrame"
+    ],
+    "acte": {
+     "reteta": {
+      "necesar": true,
+      "numar_zile": "30",
+      "medicamente": [
+       {
+        "denumire": "Perindoprilum + Amlodipinum 5 mg/5 mg",
+        "doza": "1 cp",
+        "frecventa": "dimineața",
+        "durata": "30 zile",
+        "cantitate": "30",
+        "cod_boala": ""
+       },
+       {
+        "denumire": "Atorvastatinum 20 mg",
+        "doza": "1 cp",
+        "frecventa": "seara",
+        "durata": "30 zile",
+        "cantitate": "30",
+        "cod_boala": ""
+       }
+      ]
+     },
+     "trimitere_clinica": {
+      "necesar": true,
+      "specialitate": "Cardiologie",
+      "internare": false,
+      "diagnostic_prezumtiv": "HTA esențială grad 2 insuficient controlată; dislipidemie",
+      "cod_diagnostic": "I10",
+      "motiv": "Evaluarea hipertensiunii arteriale; ecocardiografie",
+      "investigatii_tratamente_efectuate": "TA 158/94 mmHg sub amlodipină 5 mg/zi; EKG: ritm sinusal 76/min. Inițiat perindopril/amlodipină 5/5 mg și atorvastatină 20 mg."
+     },
+     "trimitere_paraclinica": {
+      "necesar": true,
+      "diagnostic": "HTA esențială grad 2; dislipidemie",
+      "cod_diagnostic": "I10",
+      "urgenta": false,
+      "investigatii": [
+       "Hemoleucogramă completă",
+       "Glicemie",
+       "Colesterol total",
+       "LDL-colesterol",
+       "HDL-colesterol",
+       "Trigliceride",
+       "Creatinină serică cu RFG",
+       "Acid uric",
+       "Sodiu seric",
+       "Potasiu seric",
+       "TGP",
+       "Sumar de urină",
+       "Microalbuminurie"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "c2",
+   "patient_id": "p1",
+   "days_ago": 38,
+   "time": "11:05",
+   "duration_s": 305,
+   "documents": [
+    "fisa_consultatie",
+    "adeverinta_medicala"
+   ],
+   "summary": "Pacienta a solicitat o adeverință medicală pentru înscrierea la cursuri de înot. Medicul a constatat TA 132/82 mmHg, examen clinic fără modificări și a eliberat adeverința cu concluzia „clinic sănătoasă, aptă pentru efort fizic moderat și înot”.",
+   "transcript": "Medic: Bună ziua, doamna Ionescu. Pentru ce aveți nevoie de adeverință?\nPacient: Pentru bazin. Vreau să mă înscriu la cursurile de înot de la complexul din cartier și îmi cer adeverință de la medicul de familie.\nMedic: Foarte bine, înotul vă ajută și la tensiune. Aveți vreo boală de piele, vreo rană, ceva ce s-ar putea transmite în apă?\nPacient: Nu, nimic.\nMedic: Vă măsor tensiunea. 132 cu 82, bine. Puls 74, regulat. Inima și plămânii sunt în regulă. Tegumente integre, fără leziuni.\nMedic: Scriu adeverința: se adeverește că doamna Ionescu Maria este clinic sănătoasă, aptă pentru efort fizic moderat și înot. Se eliberează pentru înscrierea la cursurile de înot.\nMedic: Recomandare: să mențineți tratamentul pentru tensiune și să creșteți efortul treptat.\nPacient: Mulțumesc.",
+   "record": {
+    "rezumat": "Pacienta a solicitat o adeverință medicală pentru înscrierea la cursuri de înot. Medicul a constatat TA 132/82 mmHg, examen clinic fără modificări și a eliberat adeverința cu concluzia „clinic sănătoasă, aptă pentru efort fizic moderat și înot”.",
+    "pacient": {
+     "nume": "Ionescu",
+     "prenume": "Maria",
+     "cnp": "2650314400123",
+     "data_nasterii": "14.03.1965",
+     "varsta": "61",
+     "sex": "F",
+     "adresa": "Str. Teilor nr. 4, ap. 12, Sector 2, București"
+    },
+    "relatat_de_pacient": [
+     "Solicită adeverință pentru cursuri de înot",
+     "Neagă afecțiuni cutanate sau leziuni"
+    ],
+    "constatari_medic": [
+     "TA 132/82 mmHg",
+     "AV 74/min, regulat",
+     "Examen cardio-pulmonar normal",
+     "Tegumente integre, fără leziuni"
+    ],
+    "diagnostic_medic": "",
+    "tratament": [],
+    "recomandari": [
+     "Continuarea tratamentului antihipertensiv",
+     "Creșterea treptată a efortului"
+    ],
+    "control": "",
+    "citate": [],
+    "acte": {
+     "adeverinta_medicala": {
+      "necesar": true,
+      "scop": "înscrierea la cursurile de înot",
+      "constatari": "TA 132/82 mmHg, AV 74/min, examen clinic general fără modificări patologice, tegumente integre.",
+      "concluzie": "Clinic sănătoasă, aptă pentru efort fizic moderat și înot.",
+      "recomandari": "Efort crescut treptat; continuă tratamentul antihipertensiv."
+     }
+    }
+   }
+  },
+  {
+   "id": "c3",
+   "patient_id": "p2",
+   "days_ago": 1,
+   "time": "16:40",
+   "duration_s": 742,
+   "documents": [
+    "fisa_consultatie",
+    "reteta",
+    "trimitere_paraclinica",
+    "concediu_medical"
+   ],
+   "summary": "Pacientul, 48 de ani, fumător, a relatat febră până la 38,6°C de trei zile, tuse cu expectorație galbenă și junghi toracic drept. Medicul a constatat T 38,4°C, SpO2 95%, raluri crepitante bazal drept și a stabilit pneumonie comunitară bazală dreaptă, scor CRB-65 zero, tratament ambulator cu amoxicilină/acid clavulanic. A cerut radiografie toracică și analize și a acordat concediu medical 7 zile.",
+   "transcript": "Medic: Bună ziua, domnule Dumitrescu. Ce s-a întâmplat?\nPacient: Bună ziua. Am febră de trei zile, ieri seară 38,6. Și tușesc, scot flegmă gălbuie.\nMedic: Vă doare ceva când respirați?\nPacient: Da, aici în dreapta, jos, când trag aer adânc sau tușesc.\nMedic: Frisoane, transpirații?\nPacient: Frisoane în prima noapte. Acum transpir mult noaptea.\nMedic: Ați luat ceva?\nPacient: Paracetamol, câte unul de 500 când aveam febră. Antibiotic n-am luat.\nMedic: Fumați în continuare?\nPacient: Un pachet pe zi. De vreo douăzeci de ani.\nMedic: Alte boli, alergii la medicamente? La penicilină?\nPacient: Nu, n-am nimic. Am mai luat Augmentin acum câțiva ani, a fost bine.\nMedic: Pentru fișă: Dumitrescu Andrei, CNP 1780922400456, 48 de ani, șofer profesionist, fumător 20 de pachete-an, fără alergii medicamentoase cunoscute. Febră de trei zile, maxim 38,6, tuse productivă cu spută mucopurulentă, junghi toracic drept bazal.\nMedic: Temperatura acum 38,4. Saturația 95 la sută în aer atmosferic. Frecvența respiratorie 20 pe minut. Puls 96. Tensiunea 125 cu 80.\nMedic: Vă ascult plămânii, respirați adânc pe gură... Raluri crepitante bazal drept, murmur vezicular diminuat la baza dreaptă. Stânga normal. Zgomote cardiace ritmice. Este orientat, conștient.\nMedic: Diagnosticul: pneumonie comunitară bazală dreaptă. Scorul CRB-65 este zero, deci se poate trata acasă.\nPacient: Pneumonie? Trebuie să mă internez?\nMedic: Nu acum. Saturația e bună, tensiunea e bună, sunteți tânăr. Dar trebuie urmărit atent.\nMedic: Tratament: amoxicilină cu acid clavulanic 875 pe 125 miligrame, o tabletă la 12 ore, după masă, 7 zile. Asta înseamnă 14 tablete. Paracetamol 500 miligrame, două tablete la nevoie, la cel puțin 6 ore, maxim 6 tablete pe zi.\nMedic: Vă dau trimitere pentru radiografie toracică față, hemoleucogramă, proteina C reactivă și VSH. Radiografia o faceți mâine.\nMedic: Și concediu medical. Certificat inițial, cod 01, boală obișnuită, 7 zile, de azi. Diagnosticul pe certificat: pneumonie, cod J18.9.\nPacient: Bine, că oricum nu pot conduce așa.\nMedic: Nu conduceți. Beți multe lichide, doi litri pe zi. Și ar fi momentul să lăsați fumatul, vă pot ajuta cu asta la control.\nMedic: Foarte important: dacă respirați greu, dacă vă învinețesc buzele, dacă febra nu scade după 48 până la 72 de ore de antibiotic sau vă simțiți confuz, mergeți la urgențe sau sunați la 112.\nMedic: Revedem peste trei zile, cu radiografia și analizele.\nPacient: Am înțeles. Mulțumesc.",
+   "record": {
+    "rezumat": "Pacientul, 48 de ani, fumător, a relatat febră până la 38,6°C de trei zile, tuse cu expectorație galbenă și junghi toracic drept. Medicul a constatat T 38,4°C, SpO2 95%, raluri crepitante bazal drept și a stabilit pneumonie comunitară bazală dreaptă, scor CRB-65 zero, tratament ambulator cu amoxicilină/acid clavulanic. A cerut radiografie toracică și analize și a acordat concediu medical 7 zile.",
+    "pacient": {
+     "nume": "Dumitrescu",
+     "prenume": "Andrei",
+     "cnp": "1780922400456",
+     "data_nasterii": "22.09.1978",
+     "varsta": "48",
+     "sex": "M",
+     "adresa": "Str. Fabricii nr. 18, Sector 6, București"
+    },
+    "relatat_de_pacient": [
+     "Febră de 3 zile, maxim 38,6°C, frisoane în prima noapte, transpirații nocturne",
+     "Tuse productivă cu spută gălbuie",
+     "Durere toracică dreaptă bazală la inspir profund și tuse",
+     "A luat paracetamol 500 mg la nevoie; fără antibiotic",
+     "Fumător, 1 pachet/zi de ~20 ani",
+     "Fără alergii medicamentoase; a tolerat amoxicilină/acid clavulanic"
+    ],
+    "constatari_medic": [
+     "T 38,4°C",
+     "SpO2 95% în aer atmosferic",
+     "FR 20/min, AV 96/min, TA 125/80 mmHg",
+     "Raluri crepitante bazal drept, MV diminuat la baza dreaptă",
+     "Zgomote cardiace ritmice",
+     "Conștient, orientat",
+     "CRB-65: 0 puncte"
+    ],
+    "diagnostic_medic": "Pneumonie comunitară bazală dreaptă, CRB-65 = 0, tratament ambulator.",
+    "tratament": [
+     "Amoxicilină/acid clavulanic 875/125 mg, 1 cp la 12 ore după masă, 7 zile (14 cp)",
+     "Paracetamol 500 mg, 2 cp la nevoie, la minimum 6 ore, maximum 6 cp/zi"
+    ],
+    "recomandari": [
+     "Radiografie toracică față mâine; hemoleucogramă, PCR, VSH",
+     "Hidratare 2 l/zi",
+     "Repaus; nu conduce",
+     "Renunțarea la fumat",
+     "Dispnee, cianoză, confuzie sau febră persistentă după 48-72 h de antibiotic: urgență / 112"
+    ],
+    "control": "Peste 3 zile, cu radiografia și analizele",
+    "citate": [],
+    "acte": {
+     "reteta": {
+      "necesar": true,
+      "numar_zile": "7",
+      "medicamente": [
+       {
+        "denumire": "Amoxicillinum + Acidum clavulanicum 875 mg/125 mg",
+        "doza": "1 cp",
+        "frecventa": "la 12 ore, după masă",
+        "durata": "7 zile",
+        "cantitate": "14",
+        "cod_boala": ""
+       },
+       {
+        "denumire": "Paracetamolum 500 mg",
+        "doza": "2 cp",
+        "frecventa": "la nevoie, la min. 6 ore, max. 6 cp/zi",
+        "durata": "5 zile",
+        "cantitate": "20",
+        "cod_boala": ""
+       }
+      ]
+     },
+     "trimitere_paraclinica": {
+      "necesar": true,
+      "diagnostic": "Pneumonie comunitară bazală dreaptă",
+      "cod_diagnostic": "J18.9",
+      "urgenta": false,
+      "investigatii": [
+       "Radiografie toracică incidență postero-anterioară",
+       "Hemoleucogramă completă",
+       "Proteina C reactivă",
+       "VSH"
+      ]
+     },
+     "concediu_medical": {
+      "necesar": true,
+      "initial": true,
+      "cod_indemnizatie": "01",
+      "numar_zile": "7",
+      "de_la": "",
+      "pana_la": "",
+      "diagnostic": "Pneumonie comunitară",
+      "cod_diagnostic": "J18.9"
+     }
+    }
+   }
+  },
+  {
+   "id": "c4",
+   "patient_id": "p3",
+   "days_ago": 6,
+   "time": "13:15",
+   "duration_s": 486,
+   "documents": [
+    "fisa_consultatie",
+    "reteta",
+    "trimitere_paraclinica"
+   ],
+   "summary": "Pacienta, 34 de ani, a relatat disurie și polakiurie de două zile, al treilea episod în acest an, fără febră și fără dureri lombare. Medicul a constatat sensibilitate suprapubiană, Giordano negativ bilateral, bandeletă urinară cu leucocite și nitriți pozitivi, a stabilit cistită acută necomplicată recurentă și a prescris fosfomicină 3 g doză unică, după recoltarea uroculturii.",
+   "transcript": "Medic: Bună ziua, doamna Stan. Spuneți-mi.\nPacient: Bună ziua. De alaltăieri mă usturează când urinez și merg la toaletă din jumătate în jumătate de oră.\nMedic: Febră, frisoane, dureri de spate, în lateral?\nPacient: Nu, doar jos, în burtă, o jenă.\nMedic: Sânge în urină ați observat?\nPacient: Nu.\nMedic: Când a fost ultima menstruație? Există posibilitatea unei sarcini?\nPacient: Acum zece zile. Iau anticoncepționale, nu sunt însărcinată.\nMedic: Ați mai avut episoade?\nPacient: E a treia oară anul ăsta. În martie și în iulie am luat ce mi-ați dat atunci și a trecut.\nMedic: Pentru fișă: Stan Elena, CNP 2920506410037, 34 de ani. Disurie și polakiurie de două zile, jenă suprapubiană, fără febră, fără durere lombară, fără hematurie. Al treilea episod în ultimul an. Ultima menstruație acum 10 zile, contracepție orală.\nMedic: Vă examinez. Abdomen suplu, sensibil suprapubian. Giordano negativ bilateral. Temperatura 36,8.\nMedic: Am făcut testul cu bandeleta din urina adusă: leucocite trei cruci, nitriți pozitivi, fără sânge.\nMedic: Diagnosticul: cistită acută necomplicată, recurentă.\nMedic: Pentru că este al treilea episod, vreau urocultură cu antibiogramă. Mergeți azi la laborator, lăsați proba de urină, și abia după aceea luați antibioticul.\nMedic: Tratamentul: fosfomicină 3 grame, un plic, doză unică. Îl dizolvați în jumătate de pahar cu apă și îl beți seara, după ce ați golit vezica, la două ore după masă.\nPacient: Doar un plic?\nMedic: Doar unul. Vă dau și trimitere pentru sumar de urină, urocultură cu antibiogramă și ecografie de aparat urinar, ca să vedem de ce revine.\nMedic: Recomandări: lichide multe, cam doi litri pe zi. Nu amânați urinarea. Urinați după contactul sexual.\nMedic: Dacă apare febră, frisoane, durere în spate sau simptomele nu cedează în trei zile, veniți înapoi. Și vă sun eu când vine urocultura.\nPacient: Mulțumesc, doamna doctor.",
+   "record": {
+    "rezumat": "Pacienta, 34 de ani, a relatat disurie și polakiurie de două zile, al treilea episod în acest an, fără febră și fără dureri lombare. Medicul a constatat sensibilitate suprapubiană, Giordano negativ bilateral, bandeletă urinară cu leucocite și nitriți pozitivi, a stabilit cistită acută necomplicată recurentă și a prescris fosfomicină 3 g doză unică, după recoltarea uroculturii.",
+    "pacient": {
+     "nume": "Stan",
+     "prenume": "Elena",
+     "cnp": "2920506410037",
+     "data_nasterii": "06.05.1992",
+     "varsta": "34",
+     "sex": "F",
+     "adresa": "Bd. Dacia nr. 41, Sector 1, București"
+    },
+    "relatat_de_pacient": [
+     "Disurie și polakiurie de 2 zile",
+     "Jenă suprapubiană",
+     "Fără febră, durere lombară sau hematurie",
+     "Al treilea episod în ultimul an (martie, iulie)",
+     "Ultima menstruație acum 10 zile, contracepție orală"
+    ],
+    "constatari_medic": [
+     "T 36,8°C",
+     "Abdomen suplu, sensibil suprapubian",
+     "Giordano negativ bilateral",
+     "Bandeletă urinară: leucocite +++, nitriți pozitivi, sânge absent"
+    ],
+    "diagnostic_medic": "Cistită acută necomplicată, recurentă.",
+    "tratament": [
+     "Fosfomicină 3 g, 1 plic, doză unică, seara, după recoltarea uroculturii"
+    ],
+    "recomandari": [
+     "Urocultură cu antibiogramă înainte de antibiotic",
+     "Sumar de urină și ecografie de aparat urinar",
+     "Hidratare ~2 l/zi; micțiuni neamânate și după contact sexual",
+     "Febră, frisoane, durere lombară sau simptome persistente peste 3 zile: revine"
+    ],
+    "control": "La rezultatul uroculturii sau dacă simptomele persistă peste 3 zile",
+    "citate": [],
+    "acte": {
+     "reteta": {
+      "necesar": true,
+      "numar_zile": "1",
+      "medicamente": [
+       {
+        "denumire": "Fosfomycinum 3 g granule pentru soluție orală",
+        "doza": "1 plic",
+        "frecventa": "doză unică, seara",
+        "durata": "1 zi",
+        "cantitate": "1",
+        "cod_boala": ""
+       }
+      ]
+     },
+     "trimitere_paraclinica": {
+      "necesar": true,
+      "diagnostic": "Cistită acută recurentă",
+      "cod_diagnostic": "N30.0",
+      "urgenta": false,
+      "investigatii": [
+       "Sumar de urină",
+       "Urocultură cu antibiogramă",
+       "Ecografie aparat urinar"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "c5",
+   "patient_id": "p4",
+   "days_ago": 14,
+   "time": "10:00",
+   "duration_s": 838,
+   "documents": [
+    "fisa_consultatie",
+    "reteta",
+    "trimitere_clinica",
+    "trimitere_paraclinica"
+   ],
+   "summary": "Pacientul, 77 de ani, cu diabet zaharat tip 2 din 2014 tratat cu metformin, a venit însoțit de fiică pentru rețeta lunară și furnicături la picioare. Medicul a notat HbA1c 7,9%, RFG 58 ml/min, sensibilitate scăzută la monofilament bilateral, a stabilit diabet zaharat tip 2 dezechilibrat cu suspiciune de polineuropatie diabetică, a reînnoit metformin și ramipril și l-a trimis la diabetologie și la analize.",
+   "transcript": "Medic: Bună ziua, domnule Popa. Bună ziua și dumneavoastră.\nÎnsoțitor: Bună ziua. Sunt fiica lui, am venit cu el pentru rețetă. Și se plânge de picioare.\nMedic: Ce simțiți la picioare, domnule Popa?\nPacient: Furnicături, mai ales noaptea. Și parcă am ciorapi pe picioare când nu am.\nMedic: De cât timp?\nPacient: De vreo trei luni.\nMedic: Răni, bătături, ceva care nu se vindecă?\nÎnsoțitor: Nu, mă uit eu la el.\nMedic: Metforminul îl luați de 1000, dimineața și seara? Și ramiprilul de 5 dimineața?\nPacient: Da, cum mi le-ați scris.\nMedic: Văd analizele aduse, de săptămâna trecută: hemoglobina glicată 7,9 la sută, glicemia pe nemâncate 162, creatinina 1,2, cu rata de filtrare 58.\nMedic: Pentru fișă: Popa Gheorghe, CNP 1490101400789, 77 de ani, diabet zaharat tip 2 din 2014, hipertensiune arterială, în tratament cu metformin 1000 miligrame de două ori pe zi și ramipril 5 miligrame pe zi. Acuză parestezii la ambele picioare de trei luni, accentuate nocturn.\nMedic: Tensiunea 138 cu 82, puls 72. Greutate 84 de kilograme.\nMedic: Vă descălțați, vă rog. Tegumente integre, fără leziuni, fără deformări. Pulsul la pedioasă prezent bilateral. Testul cu monofilament: sensibilitate scăzută la ambele picioare, patru din zece puncte la dreapta, cinci din zece la stânga. Reflexele achiliene diminuate bilateral.\nMedic: Diagnosticul: diabet zaharat tip 2 dezechilibrat, cu suspiciune de polineuropatie diabetică. Hipertensiune arterială controlată.\nMedic: Metforminul îl păstrăm, la rata de filtrare 58 se poate da în doza asta. Dar glicata e peste țintă și trebuie intensificat tratamentul, iar asta se face la diabetologie.\nMedic: Rețeta pe 30 de zile: metformin 1000 de miligrame, o tabletă dimineața și una seara, 60 de tablete. Ramipril 5 miligrame, o tabletă dimineața, 30 de tablete.\nMedic: Bilet de trimitere la Diabet, nutriție și boli metabolice, pentru intensificarea tratamentului și evaluarea neuropatiei. Scriu pe el: diabet zaharat tip 2 dezechilibrat, cod E11, hemoglobina glicată 7,9, rata de filtrare 58, monofilament scăzut bilateral.\nMedic: Și trimitere la analize, să le duceți la diabetolog: hemoglobină glicată, glicemie, creatinină cu rata de filtrare, raport albumină pe creatinină în urină, profil lipidic și vitamina B12. B12 pentru că metforminul luat mulți ani o poate scădea și dă tot furnicături.\nÎnsoțitor: Și la ochi trebuie să meargă?\nMedic: Da, examenul fundului de ochi o dată pe an. Vă fac trimiterea la oftalmologie la următoarea vizită, după diabetolog.\nMedic: La picioare: le spălați zilnic cu apă călduță, le uscați bine între degete, și vă uitați în fiecare seară după răni. Fără sticle cu apă fierbinte și fără mers desculț.\nMedic: Revedem peste o lună, după consultul de la diabetologie.\nPacient: Mulțumesc, doamna doctor.",
+   "record": {
+    "rezumat": "Pacientul, 77 de ani, cu diabet zaharat tip 2 din 2014 tratat cu metformin, a venit însoțit de fiică pentru rețeta lunară și furnicături la picioare. Medicul a notat HbA1c 7,9%, RFG 58 ml/min, sensibilitate scăzută la monofilament bilateral, a stabilit diabet zaharat tip 2 dezechilibrat cu suspiciune de polineuropatie diabetică, a reînnoit metformin și ramipril și l-a trimis la diabetologie și la analize.",
+    "pacient": {
+     "nume": "Popa",
+     "prenume": "Gheorghe",
+     "cnp": "1490101400789",
+     "data_nasterii": "01.01.1949",
+     "varsta": "77",
+     "sex": "M",
+     "adresa": "Șos. Mihai Bravu nr. 210, Sector 3, București"
+    },
+    "relatat_de_pacient": [
+     "Parestezii la ambele picioare de ~3 luni, accentuate nocturn, senzație de „ciorap”",
+     "Fără leziuni la picioare (verificate de fiică)",
+     "Ia metformin 1000 mg x 2/zi și ramipril 5 mg/zi conform prescripției"
+    ],
+    "constatari_medic": [
+     "HbA1c 7,9%, glicemie à jeun 162 mg/dl, creatinină 1,2 mg/dl, RFG 58 ml/min/1,73 m² (analize de săptămâna trecută)",
+     "TA 138/82 mmHg, AV 72/min, G 84 kg",
+     "Picioare: tegumente integre, fără deformări, puls pedios prezent bilateral",
+     "Monofilament: sensibilitate scăzută bilateral (4/10 dreapta, 5/10 stânga)",
+     "ROT achiliene diminuate bilateral"
+    ],
+    "diagnostic_medic": "Diabet zaharat tip 2 dezechilibrat, cu suspiciune de polineuropatie diabetică. Hipertensiune arterială controlată.",
+    "tratament": [
+     "Metformin 1000 mg, 1 cp dimineața și 1 cp seara, 30 de zile (60 cp)",
+     "Ramipril 5 mg, 1 cp dimineața, 30 de zile (30 cp)"
+    ],
+    "recomandari": [
+     "Consult Diabet, nutriție și boli metabolice pentru intensificarea tratamentului și evaluarea neuropatiei",
+     "Analize: HbA1c, glicemie, creatinină + RFG, raport albumină/creatinină urinar, profil lipidic, vitamina B12",
+     "Examen fund de ochi anual (trimitere la oftalmologie la vizita următoare)",
+     "Îngrijirea zilnică a picioarelor, inspecție seara, fără surse de căldură, fără mers desculț"
+    ],
+    "control": "Peste o lună, după consultul de diabetologie",
+    "citate": [],
+    "acte": {
+     "reteta": {
+      "necesar": true,
+      "numar_zile": "30",
+      "medicamente": [
+       {
+        "denumire": "Metforminum 1000 mg",
+        "doza": "1 cp",
+        "frecventa": "dimineața și seara",
+        "durata": "30 zile",
+        "cantitate": "60",
+        "cod_boala": ""
+       },
+       {
+        "denumire": "Ramiprilum 5 mg",
+        "doza": "1 cp",
+        "frecventa": "dimineața",
+        "durata": "30 zile",
+        "cantitate": "30",
+        "cod_boala": ""
+       }
+      ]
+     },
+     "trimitere_clinica": {
+      "necesar": true,
+      "specialitate": "Diabet zaharat, nutriție și boli metabolice",
+      "internare": false,
+      "diagnostic_prezumtiv": "Diabet zaharat tip 2 dezechilibrat; suspiciune de polineuropatie diabetică",
+      "cod_diagnostic": "E11",
+      "motiv": "Intensificarea tratamentului antidiabetic; evaluarea neuropatiei",
+      "investigatii_tratamente_efectuate": "HbA1c 7,9%, glicemie à jeun 162 mg/dl, RFG 58 ml/min. Monofilament scăzut bilateral. Tratament actual: metformin 1000 mg x 2/zi, ramipril 5 mg/zi."
+     },
+     "trimitere_paraclinica": {
+      "necesar": true,
+      "diagnostic": "Diabet zaharat tip 2",
+      "cod_diagnostic": "E11",
+      "urgenta": false,
+      "investigatii": [
+       "Hemoglobină glicată (HbA1c)",
+       "Glicemie",
+       "Creatinină serică cu RFG",
+       "Raport albumină/creatinină urinar",
+       "Colesterol total, LDL, HDL, trigliceride",
+       "Vitamina B12"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "c6",
+   "patient_id": "p5",
+   "days_ago": 3,
+   "time": "08:45",
+   "duration_s": 575,
+   "documents": [
+    "fisa_consultatie",
+    "reteta",
+    "adeverinta_medicala"
+   ],
+   "summary": "Copilul, 6 ani, 22 kg, adus de mamă pentru febră 39,2°C și durere la înghițire de o zi, fără tuse. Medicul a constatat amigdale hipertrofice cu exsudat, adenopatie laterocervicală sensibilă, test rapid streptococic pozitiv, a stabilit angină streptococică, a prescris amoxicilină suspensie 10 zile și a eliberat adeverință medicală pentru școală.",
+   "transcript": "Medic: Bună dimineața. Ce s-a întâmplat cu Matei?\nÎnsoțitor: Bună dimineața. De ieri după-amiază are febră, azi-noapte 39,2. Zice că îl doare gâtul și nu vrea să mănânce.\nMedic: Tușește? Îi curge nasul?\nÎnsoțitor: Nu, nu tușește deloc. Nasul nu.\nMedic: Vărsături, dureri de burtă, erupție pe piele?\nÎnsoțitor: L-a durut puțin burta aseară. Erupție nu.\nMedic: Ce i-ați dat pentru febră?\nÎnsoțitor: Paracetamol sirop, la 6 ore. Scade, dar revine.\nMedic: Alergii la medicamente?\nÎnsoțitor: Nu are. A mai luat amoxicilină la trei ani.\nMedic: Pentru fișă: Neagu Matei, CNP 5200815400214, 6 ani, greutate 22 de kilograme, însoțit de mamă. Febră de o zi, maxim 39,2, odinofagie, inapetență, fără tuse și fără rinoree. Fără alergii medicamentoase.\nMedic: Matei, deschide gura mare și spune „aaa”. Foarte bine. Amigdale mărite, roșii, cu depozite albe. Ganglioni laterocervicali măriți și dureroși, de ambele părți. Plămânii curați. Temperatura acum 38,7.\nMedic: Am făcut testul rapid pentru streptococ din exsudatul faringian: pozitiv.\nMedic: Diagnosticul: angină acută streptococică.\nMedic: Tratament: amoxicilină suspensie 250 de miligrame pe 5 mililitri. Doza: 50 de miligrame pe kilogram pe zi, adică 550 de miligrame de două ori pe zi, 11 mililitri dimineața și 11 seara, 10 zile. Îi trebuie trei flacoane de 100 de mililitri.\nÎnsoțitor: 10 zile, chiar dacă îi trece?\nMedic: Da, toate cele 10 zile, ca să nu apară complicații la inimă sau la rinichi. Este foarte important.\nMedic: Pentru febră, paracetamol suspensie 120 de miligrame pe 5 mililitri: 13 mililitri la nevoie, la cel puțin 6 ore, de maximum 4 ori pe zi.\nMedic: Lichide multe, mâncare moale, rece sau călduță.\nMedic: Vă dau adeverință medicală pentru școală, pentru motivarea absențelor de azi până vineri, cinci zile. Poate reveni la școală după cel puțin 24 de ore de antibiotic și fără febră.\nMedic: Dacă nu poate înghiți nici lichide, respiră greu, febra nu scade după 48 de ore de antibiotic sau urinează puțin, veniți imediat sau mergeți la urgențe pediatrie.\nMedic: Control la sfârșitul tratamentului.\nÎnsoțitor: Mulțumim frumos.",
+   "record": {
+    "rezumat": "Copilul, 6 ani, 22 kg, adus de mamă pentru febră 39,2°C și durere la înghițire de o zi, fără tuse. Medicul a constatat amigdale hipertrofice cu exsudat, adenopatie laterocervicală sensibilă, test rapid streptococic pozitiv, a stabilit angină streptococică, a prescris amoxicilină suspensie 10 zile și a eliberat adeverință medicală pentru școală.",
+    "pacient": {
+     "nume": "Neagu",
+     "prenume": "Matei",
+     "cnp": "5200815400214",
+     "data_nasterii": "15.08.2020",
+     "varsta": "6",
+     "sex": "M",
+     "adresa": "Str. Ion Câmpineanu nr. 7, Sector 1, București"
+    },
+    "relatat_de_pacient": [
+     "Febră de o zi, maxim 39,2°C, scade temporar cu paracetamol",
+     "Durere la înghițire, inapetență",
+     "Fără tuse și fără rinoree",
+     "Dureri abdominale ușoare aseară",
+     "Fără alergii medicamentoase; a tolerat amoxicilină"
+    ],
+    "constatari_medic": [
+     "G 22 kg, T 38,7°C",
+     "Amigdale hipertrofice, congestive, cu exsudat albicios",
+     "Adenopatie laterocervicală bilaterală sensibilă",
+     "Auscultație pulmonară normală",
+     "Test rapid streptococ grup A: pozitiv"
+    ],
+    "diagnostic_medic": "Angină acută streptococică.",
+    "tratament": [
+     "Amoxicilină suspensie 250 mg/5 ml: 11 ml de 2 ori pe zi, 10 zile (3 flacoane de 100 ml)",
+     "Paracetamol suspensie 120 mg/5 ml: 13 ml la nevoie, la min. 6 ore, max. 4 doze/zi"
+    ],
+    "recomandari": [
+     "Tratamentul antibiotic se ia complet, 10 zile",
+     "Lichide din abundență, alimente moi",
+     "Revine la școală după minimum 24 h de antibiotic și afebril",
+     "Imposibilitate de a înghiți lichide, dispnee, febră peste 48 h de antibiotic sau diureză scăzută: urgențe pediatrie"
+    ],
+    "control": "La sfârșitul tratamentului (10 zile)",
+    "citate": [],
+    "acte": {
+     "reteta": {
+      "necesar": true,
+      "numar_zile": "10",
+      "medicamente": [
+       {
+        "denumire": "Amoxicillinum 250 mg/5 ml pulbere pentru suspensie orală, flacon 100 ml",
+        "doza": "11 ml",
+        "frecventa": "de 2 ori pe zi",
+        "durata": "10 zile",
+        "cantitate": "3 flacoane",
+        "cod_boala": ""
+       },
+       {
+        "denumire": "Paracetamolum 120 mg/5 ml suspensie orală, flacon 100 ml",
+        "doza": "13 ml",
+        "frecventa": "la nevoie, la min. 6 ore, max. 4/zi",
+        "durata": "5 zile",
+        "cantitate": "1 flacon",
+        "cod_boala": ""
+       }
+      ]
+     },
+     "adeverinta_medicala": {
+      "necesar": true,
+      "scop": "motivarea absențelor la școală, 5 zile",
+      "constatari": "Angină acută streptococică, în tratament antibiotic.",
+      "concluzie": "Nu poate frecventa cursurile timp de 5 zile; poate reveni după minimum 24 de ore de tratament antibiotic și afebril.",
+      "recomandari": "Tratament antibiotic complet 10 zile."
+     }
+    }
+   }
+  }
+ ],
+ "new_consultation": {
+  "patient": {
+   "nume": "Georgescu",
+   "prenume": "Radu",
+   "cnp": "1740311400352",
+   "data_nasterii": "11.03.1974",
+   "varsta": "52",
+   "sex": "M",
+   "adresa": "Str. Brăilei nr. 9, Sector 3, București"
+  },
+  "documents": [
+   "fisa_consultatie",
+   "reteta",
+   "concediu_medical"
+  ],
+  "summary": "Pacientul, 52 de ani, manipulant de marfă, a relatat durere lombară de patru zile, apărută după ridicarea unei greutăți, fără iradiere și fără semne de alarmă. Medicul a constatat contractură paravertebrală lombară, Lasègue negativ, a stabilit lombalgie acută mecanică, a prescris ibuprofen și tiocolchicozid 5 zile și a acordat concediu medical 5 zile.",
+  "transcript": "Medic: Bună ziua. Spuneți-mi.\nPacient: Bună ziua. Mă doare spatele, jos, de patru zile. Am ridicat un bax la depozit și m-a fulgerat.\nMedic: Durerea coboară pe picior?\nPacient: Nu, stă doar în spate. Mă doare când mă aplec și când mă ridic din pat.\nMedic: Amorțeli în picioare, slăbiciune, probleme cu urinatul sau cu scaunul? Febră?\nPacient: Nu, nimic din astea.\nMedic: Ce ați luat?\nPacient: Un ibuprofen din când în când.\nMedic: Probleme cu stomacul, ulcer, sângerări?\nPacient: Nu.\nMedic: Pentru fișă: Georgescu Radu, CNP 1740311400352, 52 de ani, manipulant de marfă. Lombalgie de patru zile, debut după efort de ridicare, fără iradiere, fără deficit motor, fără tulburări sfincteriene, afebril.\nMedic: Vă examinez. Contractură paravertebrală lombară bilaterală, sensibilitate la palpare L4-L5. Lasègue negativ bilateral. Forța musculară păstrată, reflexe normale, sensibilitate normală la ambele picioare.\nMedic: Diagnosticul: lombalgie acută mecanică.\nMedic: Tratament: ibuprofen 400 de miligrame, o tabletă la 8 ore, după masă, 5 zile, 15 tablete. Tiocolchicozid 4 miligrame, o capsulă la 12 ore, 5 zile, 10 capsule.\nMedic: Concediu medical inițial, cod 01, 5 zile, de azi. Diagnostic lombalgie, cod M54.5.\nMedic: Nu stați la pat. Mișcare ușoară, mers, căldură locală. Nu ridicați greutăți până la control.\nMedic: Dacă apar amorțeli, slăbiciune în picioare sau probleme la urinat, mergeți imediat la urgențe.\nMedic: Control peste cinci zile, înainte de reluarea lucrului.\nPacient: Mulțumesc.",
+  "record": {
+   "rezumat": "Pacientul, 52 de ani, manipulant de marfă, a relatat durere lombară de patru zile, apărută după ridicarea unei greutăți, fără iradiere și fără semne de alarmă. Medicul a constatat contractură paravertebrală lombară, Lasègue negativ, a stabilit lombalgie acută mecanică, a prescris ibuprofen și tiocolchicozid 5 zile și a acordat concediu medical 5 zile.",
+   "pacient": {
+    "nume": "Georgescu",
+    "prenume": "Radu",
+    "cnp": "1740311400352",
+    "data_nasterii": "11.03.1974",
+    "varsta": "52",
+    "sex": "M",
+    "adresa": "Str. Brăilei nr. 9, Sector 3, București"
+   },
+   "relatat_de_pacient": [
+    "Durere lombară de 4 zile, debut la ridicarea unei greutăți",
+    "Fără iradiere în membrele inferioare",
+    "Fără parestezii, deficit motor, tulburări sfincteriene sau febră",
+    "Ibuprofen ocazional",
+    "Fără antecedente digestive"
+   ],
+   "constatari_medic": [
+    "Contractură paravertebrală lombară bilaterală, sensibilitate L4-L5",
+    "Lasègue negativ bilateral",
+    "Forță, ROT și sensibilitate normale la membrele inferioare"
+   ],
+   "diagnostic_medic": "Lombalgie acută mecanică.",
+   "tratament": [
+    "Ibuprofen 400 mg, 1 cp la 8 ore după masă, 5 zile (15 cp)",
+    "Tiocolchicozid 4 mg, 1 cps la 12 ore, 5 zile (10 cps)"
+   ],
+   "recomandari": [
+    "Fără repaus la pat; mers și mișcare ușoară",
+    "Căldură locală",
+    "Fără ridicat greutăți până la control",
+    "Parestezii, slăbiciune sau tulburări urinare: urgențe"
+   ],
+   "control": "Peste 5 zile, înainte de reluarea activității",
+   "citate": [],
+   "acte": {
+    "reteta": {
+     "necesar": true,
+     "numar_zile": "5",
+     "medicamente": [
+      {
+       "denumire": "Ibuprofenum 400 mg",
+       "doza": "1 cp",
+       "frecventa": "la 8 ore, după masă",
+       "durata": "5 zile",
+       "cantitate": "15",
+       "cod_boala": ""
+      },
+      {
+       "denumire": "Thiocolchicosidum 4 mg",
+       "doza": "1 cps",
+       "frecventa": "la 12 ore",
+       "durata": "5 zile",
+       "cantitate": "10",
+       "cod_boala": ""
+      }
+     ]
+    },
+    "concediu_medical": {
+     "necesar": true,
+     "initial": true,
+     "cod_indemnizatie": "01",
+     "numar_zile": "5",
+     "de_la": "",
+     "pana_la": "",
+     "diagnostic": "Lombalgie acută",
+     "cod_diagnostic": "M54.5"
+    }
+   }
+  }
+ }
+}
