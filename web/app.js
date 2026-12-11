@@ -574,7 +574,6 @@ function pulse(el) {
 const BACK = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 const TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const PRINTER = '<svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>';
-const PDFI = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
 const XMARK = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const BIN = '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 const actMeta = k => S.acts[k] || {key: k, label: k, hint: ''};
@@ -663,7 +662,7 @@ async function deleteConsult(cid, trigger) {
 /* ------------------------------------------------------------------ */
 /* Selecting documents on the consultation page                        */
 /* A square in each document's corner; a bar at the bottom prints the  */
-/* selected documents together or saves them as one PDF.              */
+/* selected documents together.                                        */
 /* ------------------------------------------------------------------ */
 const Sel = (() => {
   const picked = new Set();   // document keys of the open consultation
@@ -694,7 +693,6 @@ const Sel = (() => {
       </div>
       <div class="sel-acts">
         <button type="button" class="btn primary" data-sel="print">${PRINTER}Tipărește ${n > 1 ? 'împreună' : ''}</button>
-        <button type="button" class="btn" data-sel="pdf">${PDFI}${n > 1 ? 'Salvează ca un singur PDF' : 'Salvează PDF'}</button>
       </div>`;
   }
   async function hide() {
@@ -723,20 +721,6 @@ const Sel = (() => {
         const f = document.createElement('iframe'); f.className = 'print-frame'; f.src = URL.createObjectURL(blob);
         f.onload = () => { f.contentWindow.focus(); f.contentWindow.print(); };
         document.body.append(f); setTimeout(() => f.remove(), 60000);
-      });
-    },
-    async pdf(btn) {
-      if (!api.real) return toast('PDF-ul se salvează din aplicația de pe Mac.');
-      await busy(btn, async () => {
-        if (window.pywebview?.api?.save_pdf) {
-          const where = await window.pywebview.api.save_pdf(items());
-          if (where) toast(`PDF salvat: ${where.split('/').pop()}`, 'ok');
-          return;
-        }
-        const [blob, name] = await pdfBlob();
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        toast('PDF salvat în Descărcări.', 'ok');
       });
     },
   };
