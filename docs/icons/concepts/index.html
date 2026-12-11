@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LexiMed icon ideas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--ink:#121a26;--soft:#4d5869;--line:#e3e6eb;--red:#d92d3a;--out:cubic-bezier(.22,1,.36,1);--inout:cubic-bezier(.65,0,.35,1)}
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:var(--ink);font:400 17px/1.5 "Atkinson Hyperlegible",-apple-system,system-ui,sans-serif}
+header{max-width:1120px;margin:0 auto;padding:48px 24px 8px}h1{font-size:2rem;margin:0 0 6px}header p{color:var(--soft);margin:0;max-width:62ch}
+main{max-width:1120px;margin:0 auto;padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;display:flex;gap:22px;padding:22px;animation:rise .6s var(--out) both;animation-delay:var(--d)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.stage{flex:none;width:180px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.tile svg{width:100%;height:100%;display:block}.tile{filter:drop-shadow(0 6px 10px rgb(0 0 0/.12))}
+.big{width:180px;height:180px;margin:-14px}.sm{width:64px;height:64px}.xs{width:32px;height:32px}
+.play{margin-top:14px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.play:hover{border-color:var(--ink)}
+.meta{flex:1;min-width:0}h2{margin:0 0 4px;font-size:1.25rem}h2 em{font-style:normal;font-size:.75rem;background:#fdecee;color:var(--red);padding:2px 8px;border-radius:99px;vertical-align:3px}
+.meta p{margin:0 0 14px;color:var(--soft)}
+.dock{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:.85rem;margin-bottom:12px}
+.bars{display:grid;gap:8px}.bar{height:52px;border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:1.05rem}
+.bar .mk svg{width:30px;height:30px;display:block}
+.light{background:#fff;border:1px solid var(--line);--mk-tile:#121a26;--mk-fg:#ffffff;--mk-red:#d92d3a;--line:#e3e6eb;color:#121a26}
+.dark{background:#161d29;--mk-tile:#eef2f7;--mk-fg:#161d29;--mk-red:#ff5c67;--line:#2c3748;color:#eef2f7}
+/* Splash demo */
+.splash{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#fff}
+.splash .ic{width:200px;height:200px;filter:drop-shadow(0 10px 24px rgb(0 0 0/.18));animation:inhale 1.5s var(--inout) both}
+.splash .ic svg{width:100%;height:100%}
+.splash::before{content:"";position:absolute;width:150px;height:150px;border-radius:44px;background:color-mix(in srgb,var(--red) 22%,transparent);animation:halo 1.5s var(--inout) both}
+.splash.go{animation:out .55s var(--inout) both}.splash.go .ic{animation:fly .55s var(--inout) both}
+@keyframes inhale{0%{transform:scale(.86);opacity:0}25%{opacity:1}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes halo{0%,20%{transform:scale(.9);opacity:0}65%{transform:scale(1.7);opacity:.7}100%{transform:scale(2.1);opacity:0}}
+@keyframes fly{to{transform:translate(calc(-50vw + 40px),calc(-50vh + 34px)) scale(.16);opacity:.0}}
+@keyframes out{to{background:transparent;opacity:0}}
+@media(prefers-reduced-motion:reduce){.splash .ic,.splash::before,.splash.go,.splash.go .ic{animation-duration:.01s}}
+footer{max-width:1120px;margin:0 auto;padding:8px 24px 48px;color:var(--soft);font-size:.9rem}
+</style></head><body>
+<header><h1>LexiMed: four icon ideas</h1><p>Black, white and red. Each idea shows the Mac app icon, the small mark in the top-left corner of the app (light and dark mode), and the start-up animation: the icon breathes in, then flies to the corner as the app opens. Press “Play start-up”.</p></header>
+<main>
+<section class="card" style="--d:0ms">
+  <div class="stage" data-k="fisa">
+    <div class="tile big"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-fisa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22252b"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient>
+  <filter id="s-fisa" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".35"/></filter></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-fisa)"/>
+  <g filter="url(#s-fisa)"><path d="M332 236h262l122 122v410a20 20 0 0 1-20 20H332a20 20 0 0 1-20-20V256a20 20 0 0 1 20-20Z" fill="#fff"/>
+  <path d="M594 236v102a20 20 0 0 0 20 20h102Z" fill="#d7dbe1"/></g>
+  <path d="M514 392v220M404 502h220" stroke="#e0262f" stroke-width="74" stroke-linecap="round"/>
+  <path d="M384 690h256" stroke="#c9ced6" stroke-width="22" stroke-linecap="round"/>
+</svg></div>
+    <button class="play" type="button" aria-label="Play the start-up animation for Fișa">Play start-up</button>
+  </div>
+  <div class="meta">
+    <h2>1. Fișa <em>recommended</em></h2>
+    <p>A sheet of paper with a red cross: the documents the app writes, in one glance.</p>
+    <div class="row">
+      <div class="dock"><div class="tile sm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-fisa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22252b"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient>
+  <filter id="s-fisa" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".35"/></filter></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-fisa)"/>
+  <g filter="url(#s-fisa)"><path d="M332 236h262l122 122v410a20 20 0 0 1-20 20H332a20 20 0 0 1-20-20V256a20 20 0 0 1 20-20Z" fill="#fff"/>
+  <path d="M594 236v102a20 20 0 0 0 20 20h102Z" fill="#d7dbe1"/></g>
+  <path d="M514 392v220M404 502h220" stroke="#e0262f" stroke-width="74" stroke-linecap="round"/>
+  <path d="M384 690h256" stroke="#c9ced6" stroke-width="22" stroke-linecap="round"/>
+</svg></div><div class="tile xs"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-fisa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22252b"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient>
+  <filter id="s-fisa" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".35"/></filter></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-fisa)"/>
+  <g filter="url(#s-fisa)"><path d="M332 236h262l122 122v410a20 20 0 0 1-20 20H332a20 20 0 0 1-20-20V256a20 20 0 0 1 20-20Z" fill="#fff"/>
+  <path d="M594 236v102a20 20 0 0 0 20 20h102Z" fill="#d7dbe1"/></g>
+  <path d="M514 392v220M404 502h220" stroke="#e0262f" stroke-width="74" stroke-linecap="round"/>
+  <path d="M384 690h256" stroke="#c9ced6" stroke-width="22" stroke-linecap="round"/>
+</svg></div><span>Dock and Finder</span></div>
+    </div>
+    <div class="bars">
+      <div class="bar light"><span class="mk"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8.5" fill="var(--mk-tile)"/><path d="M10.5 6.5h8l4 4V24a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 9 24V8a1.5 1.5 0 0 1 1.5-1.5Z" fill="var(--mk-fg)"/><path d="M15.9 11.6v7.4M12.2 15.3h7.4" stroke="var(--mk-red)" stroke-width="2.6" stroke-linecap="round"/></svg></span><b>LexiMed</b></div>
+      <div class="bar dark"><span class="mk"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8.5" fill="var(--mk-tile)"/><path d="M10.5 6.5h8l4 4V24a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 9 24V8a1.5 1.5 0 0 1 1.5-1.5Z" fill="var(--mk-fg)"/><path d="M15.9 11.6v7.4M12.2 15.3h7.4" stroke="var(--mk-red)" stroke-width="2.6" stroke-linecap="round"/></svg></span><b>LexiMed</b></div>
+    </div>
+  </div>
+</section>
+<section class="card" style="--d:80ms">
+  <div class="stage" data-k="cruce">
+    <div class="tile big"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-cruce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22252b"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-cruce)"/>
+  <circle cx="512" cy="512" r="270" fill="#fff"/>
+  <path d="M512 372v280M372 512h280" stroke="#e0262f" stroke-width="96" stroke-linecap="round"/>
+</svg></div>
+    <button class="play" type="button" aria-label="Play the start-up animation for Cruce">Play start-up</button>
+  </div>
+  <div class="meta">
+    <h2>2. Cruce</h2>
+    <p>The plainest possible mark: a red cross in a white circle on black.</p>
+    <div class="row">
+      <div class="dock"><div class="tile sm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-cruce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22252b"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-cruce)"/>
+  <circle cx="512" cy="512" r="270" fill="#fff"/>
+  <path d="M512 372v280M372 512h280" stroke="#e0262f" stroke-width="96" stroke-linecap="round"/>
+</svg></div><div class="tile xs"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-cruce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22252b"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-cruce)"/>
+  <circle cx="512" cy="512" r="270" fill="#fff"/>
+  <path d="M512 372v280M372 512h280" stroke="#e0262f" stroke-width="96" stroke-linecap="round"/>
+</svg></div><span>Dock and Finder</span></div>
+    </div>
+    <div class="bars">
+      <div class="bar light"><span class="mk"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8.5" fill="var(--mk-tile)"/><circle cx="16" cy="16" r="9.6" fill="var(--mk-fg)"/><path d="M16 11v10M11 16h10" stroke="var(--mk-red)" stroke-width="3.4" stroke-linecap="round"/></svg></span><b>LexiMed</b></div>
+      <div class="bar dark"><span class="mk"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8.5" fill="var(--mk-tile)"/><circle cx="16" cy="16" r="9.6" fill="var(--mk-fg)"/><path d="M16 11v10M11 16h10" stroke="var(--mk-red)" stroke-width="3.4" stroke-linecap="round"/></svg></span><b>LexiMed</b></div>
+    </div>
+  </div>
+</section>
+<section class="card" style="--d:160ms">
+  <div class="stage" data-k="puls">
+    <div class="tile big"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-puls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eceef2"/></linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-puls)"/>
+  <path d="M352 262v400" stroke="#111318" stroke-width="104" stroke-linecap="round"/>
+  <path d="M352 662h118l52-120 70 236 62-188 34 72h92" fill="none" stroke="#e0262f" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
+    <button class="play" type="button" aria-label="Play the start-up animation for Puls">Play start-up</button>
+  </div>
+  <div class="meta">
+    <h2>3. Puls</h2>
+    <p>A heavy black L whose base becomes a red heartbeat line. LexiMed by its initial.</p>
+    <div class="row">
+      <div class="dock"><div class="tile sm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-puls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eceef2"/></linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-puls)"/>
+  <path d="M352 262v400" stroke="#111318" stroke-width="104" stroke-linecap="round"/>
+  <path d="M352 662h118l52-120 70 236 62-188 34 72h92" fill="none" stroke="#e0262f" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div><div class="tile xs"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-puls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eceef2"/></linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-puls)"/>
+  <path d="M352 262v400" stroke="#111318" stroke-width="104" stroke-linecap="round"/>
+  <path d="M352 662h118l52-120 70 236 62-188 34 72h92" fill="none" stroke="#e0262f" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div><span>Dock and Finder</span></div>
+    </div>
+    <div class="bars">
+      <div class="bar light"><span class="mk"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8.5" fill="var(--mk-fg)" stroke="var(--line)" stroke-width="1"/><path d="M10.5 7v13" stroke="var(--mk-tile)" stroke-width="3.6" stroke-linecap="round"/><path d="M10.5 20h3.6l1.6-3.8 2.2 7.2 1.9-5.8 1 2.4h2.8" fill="none" stroke="var(--mk-red)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>LexiMed</b></div>
+      <div class="bar dark"><span class="mk"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8.5" fill="var(--mk-fg)" stroke="var(--line)" stroke-width="1"/><path d="M10.5 7v13" stroke="var(--mk-tile)" stroke-width="3.6" stroke-linecap="round"/><path d="M10.5 20h3.6l1.6-3.8 2.2 7.2 1.9-5.8 1 2.4h2.8" fill="none" stroke="var(--mk-red)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>LexiMed</b></div>
+    </div>
+  </div>
+</section>
+<section class="card" style="--d:240ms">
+  <div class="stage" data-k="stampila">
+    <div class="tile big"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-stampila" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eceef2"/></linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-stampila)"/>
+  <circle cx="512" cy="512" r="292" fill="none" stroke="#111318" stroke-width="44"/>
+  <circle cx="512" cy="512" r="226" fill="none" stroke="#111318" stroke-width="14" stroke-dasharray="2 34" stroke-linecap="round"/>
+  <path d="M512 402v220M402 512h220" stroke="#e0262f" stroke-width="84" stroke-linecap="round"/>
+</svg></div>
+    <button class="play" type="button" aria-label="Play the start-up animation for Ștampila">Play start-up</button>
+  </div>
+  <div class="meta">
+    <h2>4. Ștampila</h2>
+    <p>A doctor's round stamp with a red cross: the seal that makes a legal act official.</p>
+    <div class="row">
+      <div class="dock"><div class="tile sm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-stampila" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eceef2"/></linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-stampila)"/>
+  <circle cx="512" cy="512" r="292" fill="none" stroke="#111318" stroke-width="44"/>
+  <circle cx="512" cy="512" r="226" fill="none" stroke="#111318" stroke-width="14" stroke-dasharray="2 34" stroke-linecap="round"/>
+  <path d="M512 402v220M402 512h220" stroke="#e0262f" stroke-width="84" stroke-linecap="round"/>
+</svg></div><div class="tile xs"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g-stampila" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eceef2"/></linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g-stampila)"/>
+  <circle cx="512" cy="512" r="292" fill="none" stroke="#111318" stroke-width="44"/>
+  <circle cx="512" cy="512" r="226" fill="none" stroke="#111318" stroke-width="14" stroke-dasharray="2 34" stroke-linecap="round"/>
+  <path d="M512 402v220M402 512h220" stroke="#e0262f" stroke-width="84" stroke-linecap="round"/>
+</svg></div><span>Dock and Finder</span></div>
+    </div>
+    <div class="bars">
+      <div class="bar light"><span class="mk"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.2" fill="var(--mk-fg)" stroke="var(--mk-tile)" stroke-width="2.6"/><circle cx="16" cy="16" r="9.6" fill="none" stroke="var(--mk-tile)" stroke-width="1" stroke-dasharray=".1 2.4" stroke-linecap="round"/><path d="M16 11.6v8.8M11.6 16h8.8" stroke="var(--mk-red)" stroke-width="3.2" stroke-linecap="round"/></svg></span><b>LexiMed</b></div>
+      <div class="bar dark"><span class="mk"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.2" fill="var(--mk-fg)" stroke="var(--mk-tile)" stroke-width="2.6"/><circle cx="16" cy="16" r="9.6" fill="none" stroke="var(--mk-tile)" stroke-width="1" stroke-dasharray=".1 2.4" stroke-linecap="round"/><path d="M16 11.6v8.8M11.6 16h8.8" stroke="var(--mk-red)" stroke-width="3.2" stroke-linecap="round"/></svg></span><b>LexiMed</b></div>
+    </div>
+  </div>
+</section></main>
+<footer>Idea 1 is the one wired into the app on the branch. Switching to another is a small change.</footer>
+<script>
+const tiles={"fisa":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\">\n  <defs><linearGradient id=\"g-fisa\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#22252b\"/><stop offset=\"1\" stop-color=\"#0b0c0f\"/></linearGradient>\n  <filter id=\"s-fisa\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"14\" stdDeviation=\"16\" flood-color=\"#000\" flood-opacity=\".35\"/></filter></defs>\n  <rect x=\"100\" y=\"100\" width=\"824\" height=\"824\" rx=\"185\" fill=\"url(#g-fisa)\"/>\n  <g filter=\"url(#s-fisa)\"><path d=\"M332 236h262l122 122v410a20 20 0 0 1-20 20H332a20 20 0 0 1-20-20V256a20 20 0 0 1 20-20Z\" fill=\"#fff\"/>\n  <path d=\"M594 236v102a20 20 0 0 0 20 20h102Z\" fill=\"#d7dbe1\"/></g>\n  <path d=\"M514 392v220M404 502h220\" stroke=\"#e0262f\" stroke-width=\"74\" stroke-linecap=\"round\"/>\n  <path d=\"M384 690h256\" stroke=\"#c9ced6\" stroke-width=\"22\" stroke-linecap=\"round\"/>\n</svg>","cruce":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\">\n  <defs><linearGradient id=\"g-cruce\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#22252b\"/><stop offset=\"1\" stop-color=\"#0b0c0f\"/></linearGradient></defs>\n  <rect x=\"100\" y=\"100\" width=\"824\" height=\"824\" rx=\"185\" fill=\"url(#g-cruce)\"/>\n  <circle cx=\"512\" cy=\"512\" r=\"270\" fill=\"#fff\"/>\n  <path d=\"M512 372v280M372 512h280\" stroke=\"#e0262f\" stroke-width=\"96\" stroke-linecap=\"round\"/>\n</svg>","puls":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\">\n  <defs><linearGradient id=\"g-puls\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#eceef2\"/></linearGradient></defs>\n  <rect x=\"100\" y=\"100\" width=\"824\" height=\"824\" rx=\"185\" fill=\"url(#g-puls)\"/>\n  <path d=\"M352 262v400\" stroke=\"#111318\" stroke-width=\"104\" stroke-linecap=\"round\"/>\n  <path d=\"M352 662h118l52-120 70 236 62-188 34 72h92\" fill=\"none\" stroke=\"#e0262f\" stroke-width=\"62\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>","stampila":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\">\n  <defs><linearGradient id=\"g-stampila\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#eceef2\"/></linearGradient></defs>\n  <rect x=\"100\" y=\"100\" width=\"824\" height=\"824\" rx=\"185\" fill=\"url(#g-stampila)\"/>\n  <circle cx=\"512\" cy=\"512\" r=\"292\" fill=\"none\" stroke=\"#111318\" stroke-width=\"44\"/>\n  <circle cx=\"512\" cy=\"512\" r=\"226\" fill=\"none\" stroke=\"#111318\" stroke-width=\"14\" stroke-dasharray=\"2 34\" stroke-linecap=\"round\"/>\n  <path d=\"M512 402v220M402 512h220\" stroke=\"#e0262f\" stroke-width=\"84\" stroke-linecap=\"round\"/>\n</svg>"};
+document.querySelectorAll('.play').forEach(b=>b.onclick=()=>{
+  const k=b.closest('.stage').dataset.k;const s=document.createElement('div');s.className='splash';
+  s.innerHTML='<div class="ic">'+tiles[k]+'</div>';document.body.append(s);
+  setTimeout(()=>s.classList.add('go'),1500);setTimeout(()=>s.remove(),2100);
+});
+</script></body></html>

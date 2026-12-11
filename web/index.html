@@ -5,16 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LexiMed</title>
 <meta name="claude:search" content="LexiMed is a calm consultation recorder for family doctors. One large button records the visit, then the app writes the consultation sheet, prescription, referrals and certificates the doctor dictated, and files them under the patient's history. Large type, big buttons, a patient list on the left and printable documents that open from their cards.">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="app.css">
-<script>try{if(localStorage.getItem('lexi-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<script>try{if(localStorage.getItem('lexi-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}document.documentElement.classList.add('booting')</script>
 </head>
 <body>
+<div id="splash" class="splash" aria-hidden="true">
+  <div class="splash-halo"></div>
+  <svg class="splash-icon" viewBox="0 0 1024 1024"><rect x="100" y="100" width="824" height="824" rx="185" fill="var(--mk-tile)"/><path d="M332 236h262l122 122v410a20 20 0 0 1-20 20H332a20 20 0 0 1-20-20V256a20 20 0 0 1 20-20Z" fill="var(--mk-fg)"/><path d="M594 236v102a20 20 0 0 0 20 20h102Z" fill="var(--mk-fold)"/><path d="M514 392v220M404 502h220" stroke="var(--mk-red)" stroke-width="74" stroke-linecap="round"/><path d="M384 690h256" stroke="var(--mk-line)" stroke-width="22" stroke-linecap="round"/></svg>
+</div>
 <header class="top">
   <div class="brand" aria-label="LexiMed">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="var(--blue)"/><path d="M16 9v14M9 16h14" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8.5" fill="var(--mk-tile)"/><path d="M10.5 6.5h8l4 4V24a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 9 24V8a1.5 1.5 0 0 1 1.5-1.5Z" fill="var(--mk-fg)"/><path d="M15.9 11.6v7.4M12.2 15.3h7.4" stroke="var(--mk-red)" stroke-width="2.6" stroke-linecap="round"/></svg>
     <span>LexiMed</span>
   </div>
   <div id="demoNote" class="demo-note" hidden>Previzualizare cu pacienți de probă</div>

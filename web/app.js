@@ -1111,6 +1111,44 @@ $('#search').addEventListener('input', e => {
 /* ------------------------------------------------------------------ */
 /* Start                                                               */
 /* ------------------------------------------------------------------ */
+// The icon breathes in on a fresh start (once per browser session), keeps breathing
+// while data loads, then flies into the brand mark in the top-left corner.
+const bootDone = (() => {
+  const el = $('#splash'), root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen = false;
+  try { seen = sessionStorage.getItem('lexi-splash') === '1'; sessionStorage.setItem('lexi-splash', '1'); } catch {}
+  if (!el) { root.classList.remove('booting'); return () => {}; }
+  if (seen) el.classList.add('quick');
+  const breathed = new Promise(r => setTimeout(r, seen || reduce ? 0 : 1500));
+  let once = false;
+  return async () => {
+    if (once) return; once = true;
+    await breathed;
+    const icon = el.querySelector('.splash-icon'), mark = $('.brand .mark');
+    if (!seen && !reduce && mark?.getBoundingClientRect().width && icon.animate) {
+      const a = icon.getBoundingClientRect(), b = mark.getBoundingClientRect();
+      // Tile is 824/1024 of the big icon and 30/32 of the header mark
+      const scale = (b.width * 30 / 32) / (a.width * 824 / 1024);
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+      const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      const fly = `translate(${dx}px, ${dy}px) scale(${scale})`;
+      el.classList.add('leave');
+      icon.animate([
+        {transform: 'scale(1)', opacity: 1},
+        {transform: fly, opacity: 1, offset: .78},
+        {transform: fly, opacity: 0},
+      ], {duration: 820, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards'});
+    } else {
+      el.classList.add('leave');
+      icon.animate?.([{opacity: getComputedStyle(icon).opacity}, {opacity: 0}], {duration: 250, fill: 'forwards'});
+    }
+    root.classList.remove('booting');
+    setTimeout(() => el.remove(), 900);
+  };
+})();
+setTimeout(bootDone, 8000); // never keep the doctor behind the splash
+
 (async () => {
   try { setSize(localStorage.getItem('lexi-big') === '1', false); } catch {}
   try { setTheme(localStorage.getItem('lexi-theme') === 'dark'); } catch {}
@@ -1122,6 +1160,7 @@ $('#search').addEventListener('input', e => {
   if (S.settings.theme) setTheme(S.settings.theme === 'dark');
   await loadPatients();
   await goHome();
+  bootDone();
   document.activeElement?.blur?.();
   loadUsage();
   setInterval(loadUsage, 60000);
@@ -1129,5 +1168,5 @@ $('#search').addEventListener('input', e => {
     const es = new EventSource('/api/dev/reload');
     es.onmessage = () => location.reload();
   }
-})();
+})().finally(bootDone);
 }

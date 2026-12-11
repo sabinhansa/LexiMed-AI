@@ -29,6 +29,8 @@
   --in:cubic-bezier(.55,0,1,.45);
   --spring:cubic-bezier(.34,1.56,.64,1);
   --r:16px;
+  /* App mark: black tile, white sheet, red cross. Dark mode inverts tile and sheet. */
+  --mk-tile:#121a26;--mk-fg:#ffffff;--mk-red:#d92d3a;--mk-fold:#d7dbe1;--mk-line:#c9ced6;
   font-size:18px;
 }
 :root[data-theme=dark]{
@@ -36,6 +38,7 @@
   --bg:#0e131c;--panel:#161d29;--sunk:#1f2836;--line:#2c3748;--ink:#eef2f7;--soft:#a9b4c4;
   --blue:#6d94ff;--blue-ink:#a9c0ff;--blue-wash:#1b2747;--red:#ff5c67;--red-wash:#3a1a20;
   --ok:#45c97f;--ok-wash:#123323;--warn:#ffb547;--desk:#0a0e15;
+  --mk-tile:#eef2f7;--mk-fg:#161d29;--mk-red:#ff5c67;--mk-fold:#3a4558;--mk-line:#3a4558;
   --shadow:0 1px 2px rgb(0 0 0/.3),0 4px 14px rgb(0 0 0/.25);
   --lift:0 2px 4px rgb(0 0 0/.35),0 14px 34px rgb(0 0 0/.45);
 }
@@ -59,6 +62,8 @@ svg{display:block}
 .top{height:68px;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:3;transition:opacity .35s var(--inout),filter .35s var(--inout)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.2rem}
 .brand svg{width:32px;height:32px}
+.brand .mark{transition:transform .5s var(--spring)}
+.brand:hover .mark{transform:rotate(-6deg) scale(1.06)}
 .demo-note{font-size:.78rem;color:var(--soft);background:var(--sunk);padding:4px 10px;border-radius:99px}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
 .pill{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:.85rem;color:var(--soft)}
@@ -336,3 +341,20 @@ details.more .body{padding:4px 22px 22px;animation:rise .3s var(--out)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ---------- Start-up: the icon breathes in, then flies to its place in the corner ---------- */
+.splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);transition:background-color .6s var(--inout)}
+.splash>*{grid-area:1/1}
+.splash-icon{width:176px;height:176px;filter:drop-shadow(0 12px 26px rgb(15 25 40/.22));animation:inhale 1.5s var(--inout) both,breath 2.6s var(--inout) 1.5s infinite}
+.splash-halo{width:132px;height:132px;border-radius:36px;background:color-mix(in srgb,var(--red) 24%,transparent);animation:halo 1.5s var(--inout) both,halo 2.6s var(--inout) 1.5s infinite}
+@keyframes inhale{0%{transform:scale(.82);opacity:0}25%{opacity:1}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes breath{50%{transform:scale(1.04)}}
+@keyframes halo{0%,20%{transform:scale(.9);opacity:0}65%{transform:scale(1.7);opacity:.7}100%{transform:scale(2.1);opacity:0}}
+.splash.leave{background:transparent;pointer-events:none}
+.splash.leave .splash-halo{animation:none;opacity:0}
+.splash.leave .splash-icon{animation:none}
+.splash.quick .splash-icon,.splash.quick .splash-halo{animation:none;opacity:0}
+.booting .top,.booting .shell{opacity:0}
+.booting .shell{transform:translateY(10px)}
+.shell{transition:opacity .6s var(--out) .15s,transform .6s var(--out) .15s}
+@media(prefers-reduced-motion:reduce){.splash-icon,.splash-halo{animation:none!important}.booting .shell{transform:none}}
