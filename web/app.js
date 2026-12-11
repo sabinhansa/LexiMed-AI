@@ -298,7 +298,7 @@ async function startRecording() {
     R.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, channelCount: 1}});
   } catch (e) {
     if (api.real) {
-      toast('Microfonul nu este permis. Permiteți accesul din setările browserului, apoi încercați din nou.', 'err');
+      toast(window.pywebview ? 'Microfonul nu este permis. Deschideți Setări sistem › Confidențialitate și securitate › Microfon, activați LexiMed, apoi încercați din nou.' : 'Microfonul nu este permis. Permiteți accesul din setările browserului, apoi încercați din nou.', 'err');
       return;
     }
     R.sim = true; R.stream = null;
@@ -1170,3 +1170,36 @@ setTimeout(bootDone, 8000); // never keep the doctor behind the splash
   }
 })().finally(bootDone);
 }
+
+/* ------------------------------------------------------------------ */
+/* Window resizing: sizes follow the window fluidly (see app.css), and */
+/* cards that move to another row or column glide there, no snapping.  */
+/* ------------------------------------------------------------------ */
+(() => {
+  const SEL = '.docs > *, .said > *, .visit, .prow, .tl > *';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let last = new Map(), raf = 0, prev = 0;
+  const where = el => {
+    const r = el.getBoundingClientRect(), p = el.parentElement.getBoundingClientRect();
+    return [r.left - p.left, r.top - p.top];
+  };
+  const measure = () => { last = new Map(); document.querySelectorAll(SEL).forEach(el => last.set(el, where(el))); };
+  addEventListener('resize', () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const now = performance.now(), fresh = now - prev < 400;
+      prev = now;
+      if (fresh && !calm.matches) {
+        document.querySelectorAll(SEL).forEach(el => {
+          const a = last.get(el); if (!a) return;
+          const b = where(el), dx = a[0] - b[0], dy = a[1] - b[1];
+          if (Math.abs(dx) + Math.abs(dy) < 24) return;
+          el.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}],
+                     {duration: 280, easing: 'cubic-bezier(.22,.8,.24,1)'});
+        });
+      }
+      measure();
+    });
+  });
+})();

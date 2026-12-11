@@ -54,6 +54,28 @@ def mac_branding() -> None:
         pass
 
 
+def allow_microphone() -> None:
+    """Let the page ask for the microphone.
+
+    pywebview's WKWebView delegate has no media-capture handler, so recording
+    failed silently. Granting it here hands the decision to macOS, which shows
+    its own "LexiMed would like to access the microphone" prompt the first time.
+    """
+    if sys.platform != "darwin":
+        return
+    from webview.platforms import cocoa
+
+    Base = cocoa.BrowserView.BrowserDelegate
+
+    class LexiDelegate(Base):
+        def webView_requestMediaCapturePermissionForOrigin_initiatedByFrame_type_decisionHandler_(
+            self, webview, origin, frame, media_type, handler
+        ):
+            handler(1)  # WKPermissionDecisionGrant: macOS still asks the user
+
+    cocoa.BrowserView.BrowserDelegate = LexiDelegate
+
+
 def main() -> None:
     import webview
 
@@ -69,6 +91,7 @@ def main() -> None:
     webview.settings["ALLOW_DOWNLOADS"] = True
     webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = True
     mac_branding()
+    allow_microphone()
     webview.create_window(
         "LexiMed", URL,
         width=1360, height=880, min_size=(980, 640),

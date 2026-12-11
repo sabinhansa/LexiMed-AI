@@ -114,6 +114,10 @@ PLIST
 #!/bin/bash
 # Started from Finder the PATH is bare: add Homebrew so Ollama and conda are found.
 export PATH="/opt/homebrew/bin:/usr/local/bin:\$PATH"
+# Codex CLI installed with npm under nvm: add the newest Node's bin folder.
+for d in \$(ls -d "\$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V); do PATH="\$d:\$PATH"; done
+[ -d "\$HOME/.npm-global/bin" ] && PATH="\$HOME/.npm-global/bin:\$PATH"
+export PATH
 export LEXIMED_PORT="$port"
 mkdir -p "\$HOME/Library/Logs"
 exec "$ROOT/scripts/mac.sh" window >> "\$HOME/Library/Logs/LexiMed.log" 2>&1
