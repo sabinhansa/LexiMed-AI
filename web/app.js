@@ -47,63 +47,21 @@ const STATUS = {
 /* ------------------------------------------------------------------ */
 const demo = (() => {
   const ago = (d, h = 10, m = 0) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, m, 0, 0); return x.toISOString(); };
-  const rec = (o) => ({
-    rezumat: '', pacient: {}, relatat_de_pacient: [], constatari_medic: [], diagnostic_medic: '',
-    tratament: [], recomandari: [], control: '', citate: [], acte: {}, ...o,
-  });
-  const patients = [
-    {id: 'p1', nume: 'Ionescu', prenume: 'Maria', cnp: '2650314400123', varsta: '61', sex: 'F', adresa: 'Str. Teilor 4, București'},
-    {id: 'p2', nume: 'Dumitrescu', prenume: 'Andrei', cnp: '1780922400456', varsta: '48', sex: 'M', adresa: ''},
-    {id: 'p3', nume: 'Stan', prenume: 'Elena', cnp: '', varsta: '34', sex: 'F', adresa: ''},
-    {id: 'p4', nume: 'Popa', prenume: 'Gheorghe', cnp: '1490101400789', varsta: '77', sex: 'M', adresa: ''},
-  ];
-  const consults = {
-    c1: {id: 'c1', patient_id: 'p1', created_at: ago(0, 9, 20), duration_s: 412, status: 'gata',
-      summary: 'Pacienta s-a prezentat pentru control al tensiunii arteriale. Medicul a măsurat TA 150/90 și a continuat tratamentul cu Amlodipină 5 mg, o dată pe zi. Medicul a trimis-o la cardiologie și a cerut analize de sânge.',
-      documents: ['fisa_consultatie', 'reteta', 'trimitere_clinica', 'trimitere_paraclinica'],
-      transcript: 'Medic: Bună ziua, doamna Ionescu. Cum vă mai simțiți?\nPacient: Bună ziua. Am mai avut dureri de cap dimineața, mai ales săptămâna asta.\nMedic: Să vă măsor tensiunea. Aveți 150 cu 90. Continuăm cu Amlodipină 5 miligrame, o tabletă dimineața, încă 30 de zile. Vă dau rețetă.\nMedic: Vă dau și o trimitere la cardiologie pentru o evaluare, și să faceți analizele: hemoleucogramă, glicemie, colesterol și creatinină.\nPacient: Bine, mulțumesc.\nMedic: Revedem în o lună.',
-      record: rec({
-        rezumat: 'Pacienta s-a prezentat pentru control al tensiunii arteriale. Medicul a măsurat TA 150/90 și a continuat tratamentul cu Amlodipină 5 mg, o dată pe zi. Medicul a trimis-o la cardiologie și a cerut analize de sânge.',
-        relatat_de_pacient: ['Dureri de cap dimineața, mai ales în ultima săptămână'],
-        constatari_medic: ['TA 150/90 mmHg'],
-        diagnostic_medic: '',
-        tratament: ['Amlodipină 5 mg, o tabletă dimineața, 30 de zile'],
-        recomandari: ['Evaluare la cardiologie', 'Analize: hemoleucogramă, glicemie, colesterol, creatinină'],
-        control: 'Peste o lună',
-        acte: {
-          reteta: {necesar: true, numar_zile: '30', medicamente: [{denumire: 'Amlodipină 5 mg', doza: '1 tb', frecventa: 'dimineața', durata: '30 zile', cantitate: '30'}]},
-          trimitere_clinica: {necesar: true, specialitate: 'Cardiologie', motiv: 'Evaluare; TA 150/90 la control, cefalee matinală', diagnostic_prezumtiv: '', cod_diagnostic: ''},
-          trimitere_paraclinica: {necesar: true, investigatii: ['Hemoleucogramă', 'Glicemie', 'Colesterol', 'Creatinină']},
-        },
-      })},
-    c2: {id: 'c2', patient_id: 'p1', created_at: ago(38, 11, 5), duration_s: 305, status: 'gata',
-      summary: 'Pacienta a cerut o adeverință medicală pentru înscrierea la cursurile de înot. Medicul a eliberat-o.',
-      documents: ['fisa_consultatie', 'adeverinta_medicala'],
-      transcript: 'Medic: Pentru ce aveți nevoie de adeverință?\nPacient: Pentru bazin, la cursurile de înot.\nMedic: Bine, v-o eliberez acum.',
-      record: rec({rezumat: 'Pacienta a cerut o adeverință medicală pentru înscrierea la cursurile de înot. Medicul a eliberat-o.',
-        acte: {adeverinta_medicala: {necesar: true, scop: 'înscrierea la cursurile de înot', concluzie: '', constatari: '', recomandari: ''}}})},
-    c3: {id: 'c3', patient_id: 'p2', created_at: ago(1, 16, 40), duration_s: 540, status: 'gata',
-      summary: 'Pacientul a relatat febră și tuse de trei zile. Medicul a constatat raluri bazale dreapta, a acordat concediu medical 5 zile și a prescris antibiotic.',
-      documents: ['fisa_consultatie', 'reteta', 'concediu_medical'],
-      transcript: 'Pacient: Am febră de trei zile, 38 și ceva, și tușesc.\nMedic: Ascult plămânii... aveți raluri la baza dreaptă. Vă dau Amoxicilină cu acid clavulanic, 1 gram de două ori pe zi, 7 zile. Și concediu medical 5 zile, cod 01.',
-      record: rec({rezumat: 'Pacientul a relatat febră și tuse de trei zile. Medicul a constatat raluri bazale dreapta, a acordat concediu medical 5 zile și a prescris antibiotic.',
-        relatat_de_pacient: ['Febră peste 38°C de trei zile', 'Tuse'], constatari_medic: ['Raluri bazale dreapta'],
-        tratament: ['Amoxicilină cu acid clavulanic 1 g, de două ori pe zi, 7 zile'],
-        acte: {reteta: {necesar: true, medicamente: [{denumire: 'Amoxicilină/acid clavulanic 1 g', doza: '1 g', frecventa: '2x/zi', durata: '7 zile', cantitate: '14'}]},
-          concediu_medical: {necesar: true, initial: true, cod_indemnizatie: '01', numar_zile: '5'}}})},
-    c4: {id: 'c4', patient_id: 'p3', created_at: ago(6, 13, 15), duration_s: 260, status: 'gata',
-      summary: 'Control după tratamentul pentru infecție urinară. Pacienta a spus că nu mai are simptome. Medicul a recomandat urocultură de control.',
-      documents: ['fisa_consultatie', 'trimitere_paraclinica'], transcript: 'Medic: Cum vă simțiți după tratament?\nPacient: Bine, nu mai am nimic.\nMedic: Facem o urocultură de control.',
-      record: rec({rezumat: 'Control după tratamentul pentru infecție urinară. Pacienta a spus că nu mai are simptome. Medicul a recomandat urocultură de control.',
-        acte: {trimitere_paraclinica: {necesar: true, investigatii: ['Urocultură']}}})},
-    c5: {id: 'c5', patient_id: 'p4', created_at: ago(14, 10, 0), duration_s: 620, status: 'gata',
-      summary: 'Pacientul a venit pentru rețeta lunară. Medicul a reînnoit tratamentul pentru diabet și a scris scrisoare medicală pentru diabetologie.',
-      documents: ['fisa_consultatie', 'reteta', 'scrisoare_medicala'], transcript: 'Medic: Vă reînnoiesc Metformin 1000, de două ori pe zi.',
-      record: rec({rezumat: 'Pacientul a venit pentru rețeta lunară. Medicul a reînnoit tratamentul pentru diabet și a scris scrisoare medicală pentru diabetologie.',
-        acte: {reteta: {necesar: true, medicamente: [{denumire: 'Metformin 1000 mg', doza: '1 tb', frecventa: '2x/zi', durata: '30 zile', cantitate: '60'}]}}})},
-  };
-  patients.forEach(p => p.consultations = Object.values(consults).filter(c => c.patient_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(c => c.id));
-  let profile = {nume_medic: 'Dr. Ana Popescu', cod_parafa: 'A12345', specialitate: 'Medicină de familie', unitate: 'CMI Dr. Popescu Ana', adresa_unitate: 'Str. Lalelelor 12, București', cui: '12345678', casa_asigurari: 'CAS MB București', nr_contract: 'MF-1024'};
+  // Sample patients live in demo-data.json (shared with scripts/seed_demo.py).
+  let patients = [], consults = {}, profile = {}, NEWC = null;
+  const at = (d, hm) => { const [h, m] = hm.split(':').map(Number); return ago(d, h, m); };
+  async function load() {
+    if (NEWC) return;
+    const D = await (await fetch('demo-data.json', {cache: 'no-store'})).json();
+    profile = D.profile; NEWC = D.new_consultation;
+    patients = D.patients.map(p => ({...p}));
+    for (const c of D.consultations) {
+      const {days_ago, time, ...rest} = c;
+      consults[c.id] = {...rest, created_at: at(days_ago, time), status: 'gata'};
+    }
+    patients.forEach(p => p.consultations = Object.values(consults).filter(c => c.patient_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(c => c.id));
+    patients.sort((a, b) => (consults[b.consultations[0]]?.created_at || '').localeCompare(consults[a.consultations[0]]?.created_at || ''));
+  }
   let settings = {backend: 'auto', codex_model: '', effort: 'low', text_size: 'normal'};
   const ACTS = [
     ['fisa_consultatie', 'Fișa consultației', 'Ce s-a spus, pe scurt'], ['reteta', 'Rețetă', 'Medicamente prescrise'],
@@ -117,7 +75,6 @@ const demo = (() => {
   const card = p => { const last = consults[p.consultations[0]]; return {id: p.id, name: name(p), cnp: p.cnp, varsta: p.varsta, sex: p.sex, visits: p.consultations.length, last_visit: last?.created_at || '', last_summary: last?.summary || ''}; };
   const fold = s => (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
   let n = 10;
-  const NEW = {nume: 'Georgescu', prenume: 'Radu', varsta: '52', sex: 'M', cnp: ''};
   function runDemo(c, transcriptText) {
     const steps = [['transcriere', 1300], ['codex', 2600], ['documente', 900], ['gata', 0]];
     let t = 500;
@@ -126,16 +83,15 @@ const demo = (() => {
         c.status = s;
         if (s === 'gata') {
           let p = patients.find(x => x.id === c.patient_id);
-          if (!p) { p = {id: 'p' + (++n), ...NEW, consultations: []}; patients.unshift(p); c.patient_id = p.id; }
+          if (!p) p = patients.find(x => x.cnp === NEWC.patient.cnp);
+          if (!p) { p = {id: 'p' + (++n), ...NEWC.patient, consultations: []}; patients.unshift(p); }
+          c.patient_id = p.id;
           p.consultations.unshift(c.id);
           patients.splice(patients.indexOf(p), 1); patients.unshift(p);
-          c.summary = `${name(p)} a relatat dureri lombare de o săptămână, accentuate la ridicarea greutăților. Medicul a constatat contractură paravertebrală și a acordat concediu medical 3 zile. A prescris Ibuprofen 400 mg la nevoie.`;
-          c.documents = ['fisa_consultatie', 'reteta', 'concediu_medical'];
-          c.transcript = transcriptText || 'Pacient: Mă doare spatele de o săptămână, mai ales când ridic ceva.\nMedic: Să văd... aveți o contractură paravertebrală lombară. Vă dau Ibuprofen 400, la nevoie, maxim trei pe zi. Și concediu medical trei zile, cod 01.';
-          c.record = rec({rezumat: c.summary, relatat_de_pacient: ['Dureri lombare de o săptămână, mai ales la ridicarea greutăților'],
-            constatari_medic: ['Contractură paravertebrală lombară'], tratament: ['Ibuprofen 400 mg la nevoie, maxim 3 pe zi'],
-            acte: {reteta: {necesar: true, medicamente: [{denumire: 'Ibuprofen 400 mg', doza: '1 tb', frecventa: 'la nevoie, max 3/zi', durata: '5 zile', cantitate: '15'}]},
-              concediu_medical: {necesar: true, initial: true, cod_indemnizatie: '01', numar_zile: '3'}}});
+          c.summary = NEWC.summary;
+          c.documents = [...NEWC.documents];
+          c.transcript = transcriptText || NEWC.transcript;
+          c.record = JSON.parse(JSON.stringify(NEWC.record));
         }
       }, t);
       t += d;
@@ -144,6 +100,7 @@ const demo = (() => {
   return {
     profile: () => profile, actOf,
     async route(method, path, body) {
+      await load();
       await sleep(90);
       const [p0, qs] = path.split('?');
       const seg = p0.split('/').filter(Boolean).slice(1);
@@ -875,6 +832,35 @@ function setSize(big, animate) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Light / dark. White by default; dark opens as a circle from the     */
+/* button (View Transitions), or the colours glide where unsupported.  */
+/* ------------------------------------------------------------------ */
+function setTheme(dark, from) {
+  const root = document.documentElement, btn = $('#themeBtn');
+  const apply = () => {
+    if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+    btn.setAttribute('aria-pressed', String(dark));
+    const label = dark ? 'Mod luminos' : 'Mod întunecat';
+    btn.setAttribute('aria-label', label); btn.title = label;
+  };
+  try { localStorage.setItem('lexi-theme', dark ? 'dark' : 'light'); } catch {}
+  if (!from || RM.matches) return apply();
+  if (document.startViewTransition) {
+    const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => {
+      document.documentElement.animate(
+        {clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`]},
+        {duration: 520, easing: E.inout, pseudoElement: '::view-transition-new(root)'});
+    }).catch(() => {});
+  } else {
+    root.classList.add('theming'); apply();
+    setTimeout(() => root.classList.remove('theming'), 400);
+  }
+  anim(from, [{transform: 'rotate(0) scale(1)'}, {transform: 'rotate(-20deg) scale(.9)', offset: .4}, {transform: 'rotate(0) scale(1)'}], {duration: 420, easing: E.spring, fill: 'none'});
+}
+
+/* ------------------------------------------------------------------ */
 /* Events                                                              */
 /* ------------------------------------------------------------------ */
 document.addEventListener('pointerdown', e => {
@@ -903,6 +889,12 @@ document.addEventListener('click', async e => {
     const f = $('.viewer iframe');
     if (f) { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { toast('Tipărirea nu a pornit. Deschideți documentul și apăsați Cmd+P.', 'err'); } }
     else toast('Tipărirea funcționează în aplicația de pe Mac.');
+    return;
+  }
+  if (t.id === 'themeBtn') {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    setTheme(dark, t);
+    api.put('/api/settings', {theme: dark ? 'dark' : 'light'}).catch(() => {});
     return;
   }
   if (t.id === 'sizeSwitch') {
@@ -952,11 +944,13 @@ $('#search').addEventListener('input', e => {
 /* ------------------------------------------------------------------ */
 (async () => {
   try { setSize(localStorage.getItem('lexi-big') === '1', false); } catch {}
+  try { setTheme(localStorage.getItem('lexi-theme') === 'dark'); } catch {}
   const h = await api.init();
   (h.acts || []).forEach(a => S.acts[a.key] = a);
   $('#demoNote').hidden = api.real;
   [S.profile, S.settings] = await Promise.all([api.get('/api/profile'), api.get('/api/settings')]);
   if (S.settings.text_size) setSize(S.settings.text_size === 'big', false);
+  if (S.settings.theme) setTheme(S.settings.theme === 'dark');
   await loadPatients();
   await goHome();
   document.activeElement?.blur?.();
