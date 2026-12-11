@@ -196,7 +196,84 @@ def document(cid: str, key: str) -> Any:
         raise HTTPException(404, "Consultație inexistentă")
     if not path.exists():
         raise HTTPException(404, "Document inexistent")
-    return FileResponse(path, media_type="text/html; charset=utf-8")
+    return FileResponse(path, media_type="text/html; charset=utf-8",
+                        headers={"Cache-Control": "no-store"})
+
+
+# --------------------------------------------------------------------------- #
+# Documents the doctor corrected by hand
+# --------------------------------------------------------------------------- #
+
+MAX_DOC_BYTES = 2 << 20
+_SCRIPT = re.compile(r"<script\b.*?</script\s*>", re.I | re.S)
+_HANDLER = re.compile(r"""\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""", re.I)
+_EDITABLE = re.compile(r"""\scontenteditable(\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))?""", re.I)
+
+
+def clean_doc_html(html: str) -> str:
+    """Keep what the doctor typed; drop anything that could run in the page."""
+    html = _SCRIPT.sub("", html)
+    html = _HANDLER.sub("", html)
+    html = _EDITABLE.sub("", html)
+    if not html.lstrip().lower().startswith("<!doctype"):
+        html = "<!DOCTYPE html>\n" + html
+    return html
+
+
+def _doc_entry(cid: str, key: str) -> tuple[Dict[str, Any], Dict[str, Any], Path]:
+    if key not in ACT_BY_KEY:
+        raise HTTPException(404, "Document inexistent")
+    meta = store.get_meta(cid)
+    if meta is None:
+        raise HTTPException(404, "Consultație inexistentă")
+    doc = next((d for d in meta.get("documents", []) if d.get("key") == key), None)
+    path = store.consult_dir(cid) / "docs" / f"{key}.html"
+    if doc is None or not path.exists():
+        raise HTTPException(404, "Document inexistent")
+    return meta, doc, path
+
+
+@app.put("/api/consultations/{cid}/docs/{key}")
+def save_document(cid: str, key: str, body: Dict[str, Any]) -> Any:
+    html = str(body.get("html") or "")
+    if not html.strip() or len(html.encode("utf-8")) > MAX_DOC_BYTES:
+        raise HTTPException(400, "Documentul este gol sau prea mare.")
+    meta, doc, path = _doc_entry(cid, key)
+    original = path.with_name(f"{key}.orig.html")
+    if not original.exists():  # keep what Codex wrote, so the doctor can go back to it
+        original.write_bytes(path.read_bytes())
+    path.write_text(clean_doc_html(html), encoding="utf-8")
+    doc.update(edited=True, edited_at=store.now())
+    return store.set_status(cid, meta["status"], documents=meta["documents"])
+
+
+@app.delete("/api/consultations/{cid}/docs/{key}/edits")
+def revert_document(cid: str, key: str) -> Any:
+    meta, doc, path = _doc_entry(cid, key)
+    original = path.with_name(f"{key}.orig.html")
+    if original.exists():
+        original.replace(path)
+    doc.pop("edited", None)
+    doc.pop("edited_at", None)
+    return store.set_status(cid, meta["status"], documents=meta["documents"])
+
+
+@app.get("/api/consultations/{cid}/docs/{key}/pdf")
+def document_pdf(cid: str, key: str) -> Any:
+    from src.pdf_export import PdfExportUnavailable, html_to_pdf
+
+    meta, doc, path = _doc_entry(cid, key)
+    pdf = path.with_suffix(".pdf")
+    if not pdf.exists() or pdf.stat().st_mtime < path.stat().st_mtime:
+        try:
+            html_to_pdf(path.read_text(encoding="utf-8"), str(pdf))
+        except PdfExportUnavailable as e:
+            raise HTTPException(503, str(e))
+    patient = store.get_patient(meta.get("patient_id", "")) or {}
+    who = store.fold(store.display_name(patient)).replace(" ", "-") or "pacient"
+    day = meta.get("created_at", "")[:10]
+    return FileResponse(pdf, media_type="application/pdf",
+                        filename=f"{key}_{who}_{day}.pdf")
 
 
 @app.get("/api/profile")

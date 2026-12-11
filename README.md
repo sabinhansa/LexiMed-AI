@@ -66,7 +66,13 @@ The first time, Safari or Chrome asks for the microphone: allow it for
    never adds opinions, diagnoses or corrections; empty fields stay empty.
 4. The patient is found by CNP or name, or created, and the consultation and
    its documents are saved in their history. Open any document and press
-   **Tipărește**.
+   **Tipărește** (or Cmd+P), or **PDF** to save a PDF in Downloads.
+5. To correct or complete a document, press **Editează** and type straight on
+   the form. Empty fields are shown in yellow; a click on a checkbox ticks it.
+   **Salvează** (or Cmd+S) keeps your version, **Renunță** (or Esc) drops it.
+   Edited documents are marked "modificat", are never overwritten when the
+   patient's or cabinet's data changes, and **Revino la varianta generată**
+   brings back what Codex wrote.
 
 Fill in your cabinet details once under the gear icon: they go on every act.
 `scripts/mac.sh dev` does the same and reloads the page whenever a file in

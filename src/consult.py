@@ -128,6 +128,10 @@ def rerender(cid: str) -> None:
     patient = store.get_patient(meta["patient_id"]) or {}
     doctor = store.get_profile()
     when = datetime.fromisoformat(meta["created_at"])
+    docs_dir = store.consult_dir(cid) / "docs"
     for doc in meta.get("documents", []):
         html = render_act(doc["key"], record, patient, doctor, when)
-        (store.consult_dir(cid) / "docs" / f"{doc['key']}.html").write_text(html, encoding="utf-8")
+        # A document the doctor corrected by hand is never overwritten; only
+        # the generated version kept for "revert" is refreshed.
+        name = f"{doc['key']}.orig.html" if doc.get("edited") else f"{doc['key']}.html"
+        (docs_dir / name).write_text(html, encoding="utf-8")

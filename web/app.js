@@ -163,8 +163,18 @@ const demo = (() => {
         runDemo(c, body.get('transcript'));
         return metaOf(c);
       }
+      if (seg[0] === 'consultations' && seg[2] === 'docs') {
+        const c = consults[seg[1]], k = seg[3];
+        c.edits = c.edits || {};
+        const docs = c.documents.map(x => typeof x === 'string' ? {...actOf(x)} : x);
+        const doc = docs.find(x => x.key === k);
+        if (method === 'PUT') { c.edits[k] = body.html; doc.edited = true; }
+        if (method === 'DELETE') { delete c.edits[k]; delete doc.edited; }
+        c.documents = docs;
+        return metaOf(c);
+      }
       if (seg[0] === 'consultations' && seg[2] === 'retry') { consults[seg[1]].status = 'salvat'; runDemo(consults[seg[1]]); return metaOf(consults[seg[1]]); }
-      if (seg[0] === 'consultations') { const c = consults[seg[1]]; return {...metaOf(c), transcript: c.transcript || '', record: c.record || null}; }
+      if (seg[0] === 'consultations') { const c = consults[seg[1]]; return {...metaOf(c), transcript: c.transcript || '', record: c.record || null, edits: c.edits || {}}; }
       if (seg[0] === 'profile') { if (method === 'PUT') profile = {...profile, ...body}; return profile; }
       if (seg[0] === 'settings') { if (method === 'PUT') settings = {...settings, ...body}; return settings; }
       if (seg[0] === 'usage') {
@@ -607,7 +617,7 @@ async function openConsult(cid, {fresh = false} = {}) {
       <div class="card summary" id="summary"><span class="k">Rezumat</span>${esc(c.summary || r.rezumat || 'Nu s-a putut face un rezumat.')}</div>
       <h2 class="h2">Documente · ${docs.length}</h2>
       <div class="docs stagger">${docs.map((d, i) => `
-        <button type="button" class="doc k-${esc(d.key)}" data-cid="${esc(c.id)}" data-key="${esc(d.key)}" style="--i:${i}">
+        <button type="button" class="doc k-${esc(d.key)}${d.edited ? ' edited' : ''}" data-cid="${esc(c.id)}" data-key="${esc(d.key)}" style="--i:${i}">
           <span class="paper"></span><span class="dtxt"><b>${esc(d.label)}</b><small>${esc(d.hint || '')}</small></span>
         </button>`).join('')}</div>
       <details class="more"><summary>Ce s-a spus în consultație</summary><div class="body said">
@@ -684,6 +694,8 @@ async function openPop(trigger, html, {wide = false, onOpen} = {}) {
 }
 async function closeLayer() {
   if (!layer) return;
+  if (layer.beforeClose && !(await layer.beforeClose())) return;
+  if (!layer) return;
   const {el, trigger, kind, back} = layer;
   layer = null;
   trigger?.setAttribute?.('aria-expanded', 'false');
@@ -697,36 +709,184 @@ async function closeLayer() {
   trigger?.focus?.({preventScroll: true});
 }
 
-/* Document viewer: grows out of its card (FLIP), returns into it. */
+/* Document viewer: grows out of its card (FLIP), returns into it.
+   The doctor can correct the document in place, print it or save it as PDF. */
+const EDIT_CSS = `
+  body[contenteditable] { outline: none; caret-color: #1a5fd0; }
+  body[contenteditable] .field, body[contenteditable] td, body[contenteditable] .inline-box { transition: background .15s; }
+  body[contenteditable] .field:hover, body[contenteditable] td:hover { background: #f3f7ff; }
+  body[contenteditable] .v:empty, body[contenteditable] .inline-box:empty { background: #fff6c7; }
+  body[contenteditable] .box, body[contenteditable] .tiny-box { cursor: pointer; background: #f3f7ff; }
+  @media print { body[contenteditable] * { background: none !important; } }`;
+
 async function openDoc(trigger, cid, key) {
   if (layer) await closeLayer();
   const d = actMeta(key);
+  const c = await api.get(`/api/consultations/${cid}`);
+  const entry = () => (c.documents || []).map(docObj).find(x => x.key === key) || {};
   const el = document.createElement('div');
   el.className = 'viewer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', d.label);
+  const src = `/api/consultations/${encodeURIComponent(cid)}/docs/${encodeURIComponent(key)}`;
   let body;
-  if (api.real) body = `<iframe title="${esc(d.label)}" src="/api/consultations/${encodeURIComponent(cid)}/docs/${encodeURIComponent(key)}"></iframe>`;
+  if (api.real) body = `<iframe title="${esc(d.label)}" src="${src}"></iframe>`;
   else {
-    const c = await api.get(`/api/consultations/${cid}`);
     const p = await api.get(`/api/patients/${c.patient_id}`);
-    body = `<div class="sheet">${demo.sheet(key, c, p)}</div>`;
+    body = `<div class="sheet">${c.edits?.[key] ?? demo.sheet(key, c, p)}</div>`;
   }
   el.innerHTML = `<header><h2>${esc(d.label)}</h2>
-      <button class="btn primary" type="button" id="printBtn">Tipărește</button>
-      <button class="btn" type="button" id="closeV">Închide</button></header>
+      <span class="vtools" data-mode="view">
+        <button class="btn" type="button" id="editDoc">Editează</button>
+        <button class="btn" type="button" id="pdfDoc">PDF</button>
+        <button class="btn primary" type="button" id="printBtn">Tipărește</button>
+        <button class="btn" type="button" id="closeV">Închide</button>
+      </span>
+      <span class="vtools" data-mode="edit" hidden>
+        <button class="btn" type="button" id="cancelEdit">Renunță</button>
+        <button class="btn primary" type="button" id="saveDoc">Salvează</button>
+      </span></header>
+    <div class="mbar" id="editedTag" hidden><span>Modificat de medic. Aceasta este varianta corectată.</span>
+      <button class="link" type="button" id="revertDoc">Revino la varianta generată</button></div>
+    <div class="ebar" hidden>Scrieți direct pe document. Câmpurile galbene nu au fost rostite în consultație. Un clic pe o căsuță o bifează.</div>
     <div class="vbody vfade">${body}</div>`;
+
+  /* Editing: the page inside the frame becomes editable, nothing else changes. */
+  const V = {editing: false, dirty: false, before: ''};
+  const frame = () => $('iframe', el);
+  const page = () => api.real ? frame()?.contentDocument : null;
+  const surface = () => api.real ? page()?.body : $('.sheet', el);
+  const markDirty = () => { V.dirty = true; };
+  const tickBox = e => {
+    const b = e.target.closest?.('.box,.tiny-box');
+    if (!V.editing || !b) return;
+    e.preventDefault();
+    b.textContent = b.textContent.trim() ? '' : 'X';
+    markDirty();
+  };
+  const refreshTag = () => {
+    const edited = !!entry().edited;
+    $('#editedTag', el).hidden = !edited || V.editing;
+    if (trigger.classList.contains('doc')) trigger.classList.toggle('edited', edited);
+  };
+  const setMode = editing => {
+    V.editing = editing;
+    $$('.vtools', el).forEach(t => t.hidden = t.dataset.mode !== (editing ? 'edit' : 'view'));
+    const bar = $('.ebar', el);
+    if (editing) { bar.hidden = false; anim(bar, [{opacity: 0, transform: 'translateY(-6px)'}, {opacity: 1, transform: 'none'}], {duration: 200, easing: E.out}); }
+    else bar.hidden = true;
+    el.classList.toggle('editing', editing);
+    refreshTag();
+  };
+  const serialize = () => {
+    if (!api.real) return surface().innerHTML;
+    const doc = page();
+    const clone = doc.documentElement.cloneNode(true);
+    clone.querySelector('#lexi-edit')?.remove();
+    clone.querySelector('body')?.removeAttribute('contenteditable');
+    clone.querySelector('body')?.removeAttribute('spellcheck');
+    return '<!DOCTYPE html>\n' + clone.outerHTML;
+  };
+  V.startEdit = () => {
+    const s = surface();
+    if (!s) return toast('Documentul încă se încarcă. Încercați din nou.', 'err');
+    V.before = s.innerHTML; V.dirty = false;
+    if (api.real) {
+      const doc = page();
+      if (!doc.getElementById('lexi-edit')) {
+        const st = doc.createElement('style'); st.id = 'lexi-edit'; st.textContent = EDIT_CSS; doc.head.append(st);
+        doc.addEventListener('input', markDirty);
+        doc.addEventListener('click', tickBox);
+        doc.addEventListener('keydown', e => {
+          if (!V.editing) return;
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); V.save(); }
+          if (e.key === 'Escape') { e.preventDefault(); V.cancel(); }
+        });
+      }
+    } else if (!s._wired) { s.addEventListener('input', markDirty); s.addEventListener('click', tickBox); s._wired = true; }
+    s.setAttribute('contenteditable', 'true'); s.setAttribute('spellcheck', 'true');
+    setMode(true);
+    s.focus();
+    // Put the caret in the first empty field, where the doctor most likely types.
+    const first = s.querySelector('.v:empty, .inline-box:empty');
+    if (first) { const r = s.ownerDocument.createRange(); r.selectNodeContents(first); r.collapse(true); const sel = s.ownerDocument.getSelection(); sel.removeAllRanges(); sel.addRange(r); first.scrollIntoView?.({block: 'center'}); }
+  };
+  V.stopEdit = () => { const s = surface(); s?.removeAttribute('contenteditable'); s?.removeAttribute('spellcheck'); setMode(false); };
+  V.cancel = () => { const s = surface(); if (s && V.dirty) s.innerHTML = V.before; V.dirty = false; V.stopEdit(); };
+  V.save = async ({quiet = false} = {}) => {
+    if (!V.dirty) { V.stopEdit(); return true; }
+    const btn = $('#saveDoc', el); btn.disabled = true;
+    try {
+      surface().removeAttribute('contenteditable');
+      const meta = await api.put(src, {html: serialize()});
+      c.documents = meta.documents || c.documents;
+      V.dirty = false; V.stopEdit(); refreshTag();
+      toast(quiet ? 'Modificările documentului au fost salvate.' : 'Documentul a fost salvat.', 'ok');
+      return true;
+    } catch (err) {
+      surface().setAttribute('contenteditable', 'true');
+      toast(`Nu s-a salvat: ${err.message}`, 'err');
+      return false;
+    } finally { btn.disabled = false; }
+  };
+  V.revert = async () => {
+    try {
+      const meta = await api.call('DELETE', `${src}/edits`);
+      c.documents = meta.documents || c.documents;
+      if (api.real) frame().contentWindow.location.reload();
+      else { const p = await api.get(`/api/patients/${c.patient_id}`); surface().innerHTML = demo.sheet(key, c, p); }
+      refreshTag();
+      toast('S-a revenit la documentul generat.', 'ok', 'Anulează', async () => {
+        // Undo the revert: the corrected text is still in memory.
+        V.dirty = true; V.before = ''; await V.save({quiet: true});
+      });
+    } catch (err) { toast(err.message, 'err'); }
+  };
+  V.print = () => {
+    if (!api.real) {
+      // Preview: print the sheet alone, in a hidden frame.
+      const f = document.createElement('iframe'); f.className = 'print-frame'; document.body.append(f);
+      f.contentDocument.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(d.label)}</title><style>${[...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(r => r.cssText).filter(t => t.startsWith('.sheet')); } catch { return []; } }).join('\n')}</style></head><body><div class="sheet">${surface().innerHTML}</div></body></html>`);
+      f.contentDocument.close();
+      f.contentWindow.focus(); f.contentWindow.print();
+      setTimeout(() => f.remove(), 1000);
+      return;
+    }
+    try { frame().contentWindow.focus(); frame().contentWindow.print(); }
+    catch { toast('Tipărirea nu a pornit. Apăsați Cmd+P în document.', 'err'); }
+  };
+  V.pdf = async () => {
+    if (!api.real) return toast('PDF-ul se salvează din aplicația de pe Mac.');
+    if (V.dirty && !(await V.save({quiet: true}))) return;
+    const btn = $('#pdfDoc', el); btn.disabled = true;
+    try {
+      const r = await fetch(`${src}/pdf`, {cache: 'no-store'});
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Eroare ${r.status}`);
+      const name = (r.headers.get('content-disposition') || '').match(/filename="?([^";]+)/)?.[1] || `${key}.pdf`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = decodeURIComponent(name);
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('PDF salvat în Descărcări.', 'ok');
+    } catch (err) {
+      toast(`PDF-ul nu s-a putut face. Folosiți Tipărește, apoi „Salvează ca PDF”. (${err.message})`, 'err');
+    } finally { btn.disabled = false; }
+  };
+
   const scrim = $('#scrim');
   scrim.hidden = false;
   anim(scrim, [{opacity: 0}, {opacity: 1}], {duration: 220, easing: E.out});
   $('#layer').append(el);
+  refreshTag();
   const to = el.getBoundingClientRect(), from = trigger.getBoundingClientRect();
   const fx = (r) => `translate(${r.left - to.left}px,${r.top - to.top}px) scale(${r.width / to.width},${r.height / to.height})`;
   anim(el, [{transform: fx(from), borderRadius: '40px', opacity: .6}, {transform: 'none', borderRadius: '18px', opacity: 1}], {duration: 380, easing: E.out});
-  layer = {el, trigger, kind: 'viewer', back: async () => {
-    const dest = trigger.isConnected ? trigger.getBoundingClientRect() : null;
-    anim(scrim, [{opacity: 1}, {opacity: 0}], {duration: 220, easing: E.in}).finished.then(() => scrim.hidden = true);
-    if (dest && dest.width) await anim(el, [{transform: 'none', opacity: 1}, {transform: fx(dest), borderRadius: '40px', opacity: .4}], {duration: 260, easing: E.inout}).finished;
-    else await anim(el, [{opacity: 1}, {opacity: 0}], {duration: 160}).finished;
-  }};
+  layer = {el, trigger, kind: 'viewer', doc: V,
+    // Closing never loses what the doctor typed: unsaved corrections are saved first.
+    beforeClose: async () => !(V.editing && V.dirty) || V.save({quiet: true}),
+    back: async () => {
+      const dest = trigger.isConnected ? trigger.getBoundingClientRect() : null;
+      anim(scrim, [{opacity: 1}, {opacity: 0}], {duration: 220, easing: E.in}).finished.then(() => scrim.hidden = true);
+      if (dest && dest.width) await anim(el, [{transform: 'none', opacity: 1}, {transform: fx(dest), borderRadius: '40px', opacity: .4}], {duration: 260, easing: E.inout}).finished;
+      else await anim(el, [{opacity: 1}, {opacity: 0}], {duration: 160}).finished;
+    }};
   $('#closeV', el).focus({preventScroll: true});
 }
 
@@ -899,11 +1059,14 @@ document.addEventListener('click', async e => {
   if (t.id === 'usageBtn') return layer?.trigger === t ? closeLayer() : openUsage(t);
   if (t.id === 'editP') return editPatient(t);
   if (t.id === 'closeV') return closeLayer();
-  if (t.id === 'printBtn') {
-    const f = $('.viewer iframe');
-    if (f) { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { toast('Tipărirea nu a pornit. Deschideți documentul și apăsați Cmd+P.', 'err'); } }
-    else toast('Tipărirea funcționează în aplicația de pe Mac.');
-    return;
+  if (layer?.kind === 'viewer') {
+    const V = layer.doc;
+    if (t.id === 'printBtn') return V.print();
+    if (t.id === 'editDoc') return V.startEdit();
+    if (t.id === 'saveDoc') return V.save();
+    if (t.id === 'cancelEdit') return V.cancel();
+    if (t.id === 'revertDoc') return V.revert();
+    if (t.id === 'pdfDoc') return V.pdf();
   }
   if (t.id === 'sizeSwitch') {
     const big = t.getAttribute('aria-checked') !== 'true';
@@ -917,6 +1080,12 @@ document.addEventListener('click', async e => {
 });
 
 document.addEventListener('keydown', e => {
+  if (layer?.kind === 'viewer' && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
+    const k = e.key.toLowerCase();
+    if (k === 'p') { e.preventDefault(); return layer.doc.print(); }
+    if (k === 's' && layer.doc.editing) { e.preventDefault(); return layer.doc.save(); }
+  }
+  if (e.key === 'Escape' && layer?.kind === 'viewer' && layer.doc.editing) { e.preventDefault(); return layer.doc.cancel(); }
   if (e.key === 'Escape' && layer) { e.preventDefault(); closeLayer(); }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.tl .card')) { e.preventDefault(); openConsult(e.target.dataset.cid); }
 });
