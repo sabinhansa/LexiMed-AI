@@ -132,6 +132,26 @@ def edit_patient(pid: str, body: Dict[str, Any]) -> Any:
     return p
 
 
+@app.delete("/api/patients/{pid}")
+def delete_patient(pid: str) -> Any:
+    try:
+        store.trash_patient(pid)
+    except KeyError:
+        raise HTTPException(404, "Pacient inexistent")
+    except RuntimeError:
+        raise HTTPException(409, "O consultație a pacientului încă se procesează. Ștergeți după ce se termină.")
+    return {"ok": True}
+
+
+@app.post("/api/patients/{pid}/restore")
+def restore_patient(pid: str) -> Any:
+    try:
+        store.restore_patient(pid)
+    except KeyError:
+        raise HTTPException(404, "Pacientul nu mai poate fi recuperat")
+    return {"ok": True}
+
+
 @app.post("/api/consultations")
 async def new_consultation(
     audio: Optional[UploadFile] = File(None),

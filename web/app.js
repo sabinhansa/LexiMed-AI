@@ -75,6 +75,7 @@ const demo = (() => {
   const card = p => { const last = consults[p.consultations[0]]; return {id: p.id, name: name(p), cnp: p.cnp, varsta: p.varsta, sex: p.sex, visits: p.consultations.length, last_visit: last?.created_at || '', last_summary: last?.summary || ''}; };
   const fold = s => (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
   let n = 10;
+  const demoBin = {};
   function runDemo(c, transcriptText) {
     const steps = [['transcriere', 1300], ['codex', 2600], ['documente', 900], ['gata', 0]];
     let t = 500;
@@ -109,6 +110,12 @@ const demo = (() => {
         const q = fold(new URLSearchParams(qs).get('q') || ''), dg = q.replace(/\D/g, '');
         return patients.filter(p => !q || fold(name(p)).includes(q) || (dg && p.cnp.includes(dg))).map(card);
       }
+      if (seg[0] === 'patients' && seg[1] && method === 'DELETE') {
+        const i = patients.findIndex(x => x.id === seg[1]);
+        demoBin[seg[1]] = patients.splice(i, 1)[0];
+        return {ok: true};
+      }
+      if (seg[0] === 'patients' && seg[2] === 'restore') { patients.unshift(demoBin[seg[1]]); delete demoBin[seg[1]]; return {ok: true}; }
       if (seg[0] === 'patients' && seg[1]) {
         const p = patients.find(x => x.id === seg[1]);
         if (method === 'PATCH') Object.assign(p, body);
@@ -646,6 +653,36 @@ async function deleteConsult(cid, trigger) {
   });
 }
 
+/* Delete a patient: ask first (it takes all their consultations), then offer Undo. */
+async function confirmDeletePatient(trigger) {
+  const p = S.patientDetail, n = p.visits.length;
+  await openPop(trigger, `<h2>Ștergeți pacientul?</h2>
+    <p class="sub">Se șterg <b>${esc(p.name || 'pacientul')}</b> și ${n === 1 ? 'consultația sa' : `toate cele ${n} consultații ale sale`}, cu actele generate.</p>
+    <div class="row-end"><button class="btn" type="button" id="delPNo">Renunță</button><button class="btn danger" type="button" id="delPYes">${BIN}Șterge</button></div>`);
+}
+async function deletePatient() {
+  const p = S.patientDetail, pid = p.id;
+  try { await api.del(`/api/patients/${encodeURIComponent(pid)}`); }
+  catch (err) { await closeLayer(); return toast(err.message, 'err'); }
+  await closeLayer();
+  const row = document.querySelector(`.prow[data-pid="${CSS.escape(pid)}"]`)?.closest('li');
+  if (row) {
+    row.style.overflow = 'hidden';
+    await anim(row, [{opacity: 1, height: row.offsetHeight + 'px'}, {opacity: 0, height: '0px'}], {duration: 260, easing: E.inout}).finished;
+  }
+  S.current = null;
+  await loadPatients({animate: false});
+  await goHome();
+  toast(`${p.name || 'Pacientul'} a fost șters.`, 'ok', 'Anulează', async () => {
+    try {
+      await api.post(`/api/patients/${encodeURIComponent(pid)}/restore`);
+      await loadPatients({animate: false});
+      await openPatient(pid);
+      toast('Pacientul a fost recuperat.', 'ok');
+    } catch (err) { toast(err.message, 'err'); }
+  });
+}
+
 async function openPatient(pid) {
   const p = await api.get(`/api/patients/${pid}`);
   S.view = 'patient'; S.current = pid; markCurrentRow(); setFocusMode(false);
@@ -658,6 +695,7 @@ async function openPatient(pid) {
         <div class="acts">
           <button class="btn primary" type="button" id="recFor"><i class="dot"></i>Consultație nouă</button>
           <button class="btn" type="button" id="editP">Corectează datele</button>
+          <button class="icon-btn danger-icon" type="button" id="delP" aria-label="Șterge pacientul" title="Șterge pacientul">${BIN}</button>
         </div>
       </div>
       <h2 class="h2">Istoric · ${p.visits.length} ${p.visits.length === 1 ? 'consultație' : 'consultații'}</h2>
@@ -1116,6 +1154,9 @@ document.addEventListener('click', async e => {
   if (t.id === 'settingsBtn') return layer?.trigger === t ? closeLayer() : openSettings(t);
   if (t.id === 'usageBtn') return layer?.trigger === t ? closeLayer() : openUsage(t);
   if (t.id === 'editP') return editPatient(t);
+  if (t.id === 'delP') return confirmDeletePatient(t);
+  if (t.id === 'delPYes') return deletePatient();
+  if (t.id === 'delPNo') return closeLayer();
   if (t.id === 'closeV') return closeLayer();
   if (layer?.kind === 'viewer') {
     const V = layer.doc;

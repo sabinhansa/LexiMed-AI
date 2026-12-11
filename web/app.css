@@ -251,6 +251,12 @@ details.more .body{padding:4px 22px 22px;animation:rise .3s var(--out)}
 .tl .card:has(.del) > div:first-of-type{padding-right:34px}
 .danger-quiet{margin-top:28px;display:inline-flex;align-items:center;gap:8px;color:var(--red);border-color:color-mix(in srgb,var(--red) 30%,var(--line));background:none}
 .danger-quiet:hover{background:var(--red-wash)}
+.danger-icon{color:var(--soft)}
+.danger-icon svg{stroke-linecap:round;stroke-linejoin:round}
+.danger-icon:hover{color:var(--red);background:var(--red-wash);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff;display:inline-flex;align-items:center;gap:8px}
+.btn.danger svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.danger:hover{background:color-mix(in srgb,var(--red) 88%,#000)}
 .tl .card:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{border:1px solid var(--line);background:var(--sunk);border-radius:99px;min-height:44px;padding:0 16px;font-size:.88rem;font-weight:700;display:inline-flex;align-items:center;gap:8px}
@@ -266,7 +272,7 @@ details.more .body{padding:4px 22px 22px;animation:rise .3s var(--out)}
 .form input,.form select{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:1rem;color:var(--ink);font-weight:400}
 .form input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-wash)}
 .form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.form .row-end{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.form .row-end,.pop .row-end{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 .meter{display:grid;gap:6px;margin:12px 0}
 .meter .bar{height:12px;border-radius:99px;background:var(--sunk);overflow:hidden}
 .meter .bar i{display:block;height:100%;border-radius:inherit;background:var(--blue);transform-origin:left;animation:grow .7s var(--out) both}
