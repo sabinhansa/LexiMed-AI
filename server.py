@@ -176,6 +176,26 @@ def consultation(cid: str) -> Any:
     return c
 
 
+@app.delete("/api/consultations/{cid}")
+def delete_consultation(cid: str) -> Any:
+    try:
+        meta = store.trash_consultation(cid)
+    except KeyError:
+        raise HTTPException(404, "Consultație inexistentă")
+    except RuntimeError:
+        raise HTTPException(409, "Consultația încă se procesează. Ștergeți-o după ce se termină.")
+    return {"ok": True, "patient_id": meta.get("patient_id", "")}
+
+
+@app.post("/api/consultations/{cid}/restore")
+def restore_consultation(cid: str) -> Any:
+    try:
+        meta = store.restore_consultation(cid)
+    except KeyError:
+        raise HTTPException(404, "Consultația nu mai poate fi recuperată")
+    return {"ok": True, "patient_id": meta.get("patient_id", "")}
+
+
 @app.post("/api/consultations/{cid}/retry")
 def retry(cid: str) -> Any:
     meta = store.get_meta(cid)

@@ -130,6 +130,18 @@ const demo = (() => {
         c.documents = docs;
         return metaOf(c);
       }
+      if (seg[0] === 'consultations' && seg[1] && !seg[2] && method === 'DELETE') {
+        const c = consults[seg[1]], p = patients.find(x => x.id === c.patient_id);
+        if (p) p.consultations = p.consultations.filter(id => id !== c.id);
+        c.deleted = true;
+        return {ok: true, patient_id: c.patient_id};
+      }
+      if (seg[0] === 'consultations' && seg[2] === 'restore') {
+        const c = consults[seg[1]], p = patients.find(x => x.id === c.patient_id);
+        delete c.deleted;
+        if (p) p.consultations = [...p.consultations, c.id].sort((a, b) => consults[b].created_at.localeCompare(consults[a].created_at));
+        return {ok: true, patient_id: c.patient_id};
+      }
       if (seg[0] === 'consultations' && seg[2] === 'retry') { consults[seg[1]].status = 'salvat'; runDemo(consults[seg[1]]); return metaOf(consults[seg[1]]); }
       if (seg[0] === 'consultations') { const c = consults[seg[1]]; return {...metaOf(c), transcript: c.transcript || '', record: c.record || null, edits: c.edits || {}}; }
       if (seg[0] === 'profile') { if (method === 'PUT') profile = {...profile, ...body}; return profile; }
@@ -189,6 +201,7 @@ const api = {
   put: (p, b) => api.call('PUT', p, b),
   post: (p, b) => api.call('POST', p, b),
   patch: (p, b) => api.call('PATCH', p, b),
+  del: p => api.call('DELETE', p),
 };
 
 /* ------------------------------------------------------------------ */
@@ -551,6 +564,7 @@ function pulse(el) {
 /* Consultation result                                                 */
 /* ------------------------------------------------------------------ */
 const BACK = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+const BIN = '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 const actMeta = k => S.acts[k] || {key: k, label: k, hint: ''};
 const docObj = d => typeof d === 'string' ? actMeta(d) : d;
 
@@ -587,6 +601,7 @@ async function openConsult(cid, {fresh = false} = {}) {
         ${li('Recomandări', r.recomandari)}${one('Control', r.control)}
       </div></details>
       <details class="more"><summary>Transcriere completă</summary><div class="body"><p class="transcript">${esc(c.transcript)}</p></div></details>
+      <button type="button" class="btn danger-quiet" data-del="${esc(c.id)}">${BIN}Șterge consultația</button>
     </div>`);
   if (fresh) {
     const sum = $('#summary');
@@ -597,6 +612,40 @@ async function openConsult(cid, {fresh = false} = {}) {
 /* ------------------------------------------------------------------ */
 /* Patient                                                             */
 /* ------------------------------------------------------------------ */
+/* Delete a consultation. It goes to trash on the server, so the toast can undo it. */
+async function deleteConsult(cid, trigger) {
+  const item = trigger.closest('.tl');
+  trigger.disabled = true;
+  let res;
+  try { res = await api.del(`/api/consultations/${encodeURIComponent(cid)}`); }
+  catch (err) { trigger.disabled = false; return toast(err.message, 'err'); }
+  const pid = res.patient_id;
+  if (item) {
+    // Fold the card away, then let the rest of the timeline close the gap.
+    const h = item.offsetHeight;
+    item.style.overflow = 'hidden';
+    await anim(item, [{opacity: 1, height: h + 'px', marginBottom: getComputedStyle(item).marginBottom},
+                      {opacity: 0, height: '0px', marginBottom: '0px'}],
+               {duration: 260, easing: E.inout}).finished;
+    item.remove();
+    const left = document.querySelectorAll('.timeline .tl').length;
+    const h2 = [...document.querySelectorAll('.h2')].find(x => x.textContent.startsWith('Istoric'));
+    if (h2) h2.textContent = `Istoric · ${left} ${left === 1 ? 'consultație' : 'consultații'}`;
+    if (!left) document.querySelector('.timeline')?.insertAdjacentHTML('afterend', '<p class="empty">Nicio consultație încă.</p>');
+  } else if (pid) await openPatient(pid);
+  else await goHome();
+  loadPatients({animate: false});
+  toast('Consultația a fost ștearsă.', 'ok', 'Anulează', async () => {
+    try {
+      await api.post(`/api/consultations/${encodeURIComponent(cid)}/restore`);
+      await loadPatients({animate: false});
+      if (pid && (S.view === 'patient' || S.view === 'consult') && S.current === pid) await openPatient(pid);
+      else if (S.view === 'home') await goHome();
+      toast('Consultația a fost recuperată.', 'ok');
+    } catch (err) { toast(err.message, 'err'); }
+  });
+}
+
 async function openPatient(pid) {
   const p = await api.get(`/api/patients/${pid}`);
   S.view = 'patient'; S.current = pid; markCurrentRow(); setFocusMode(false);
@@ -616,6 +665,7 @@ async function openPatient(pid) {
         <li class="tl" style="--i:${i}">
           <div class="date">${esc(dayLabel(v.created_at))}<span>${esc(timeLabel(v.created_at))}</span></div>
           <div class="card" data-cid="${esc(v.id)}" role="button" tabindex="0">
+            ${['gata', 'eroare'].includes(v.status) ? `<button type="button" class="del" data-del="${esc(v.id)}" aria-label="Șterge consultația" title="Șterge consultația">${BIN}</button>` : ''}
             ${v.status !== 'gata' ? `<span class="tag ${STATUS[v.status]?.[1] || ''}">${esc(STATUS[v.status]?.[0] || v.status)}</span>` : ''}
             <div>${esc(v.summary || '')}</div>
             <div class="chips">${(v.documents || []).map(docObj).map(d => `<button type="button" class="chip" data-cid="${esc(v.id)}" data-key="${esc(d.key)}">${esc(d.label)}</button>`).join('')}</div>
@@ -1088,6 +1138,7 @@ document.addEventListener('click', async e => {
     api.put('/api/settings', {text_size: big ? 'big' : 'normal'}).catch(() => {});
     return;
   }
+  if (t.dataset.del) { e.stopPropagation(); return deleteConsult(t.dataset.del, t); }
   if (t.classList.contains('doc') || t.classList.contains('chip')) { e.stopPropagation(); return openDoc(t, t.dataset.cid, t.dataset.key); }
   if (t.dataset.cid && t.matches('.tl .card')) return openConsult(t.dataset.cid);
   if (t.dataset.pid) return openPatient(t.dataset.pid);

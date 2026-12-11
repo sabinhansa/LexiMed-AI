@@ -242,7 +242,15 @@ details.more .body{padding:4px 22px 22px;animation:rise .3s var(--out)}
 .tl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px}
 .tl .date{font-weight:700;padding-top:18px;text-align:right;color:var(--soft);font-size:.92rem}
 .tl .date span{display:block;font-weight:400;font-size:.82rem}
-.tl .card{padding:16px 20px;cursor:pointer}
+.tl .card{padding:16px 20px;cursor:pointer;position:relative}
+/* Delete: a quiet bin in the card corner, clearer on hover */
+.del{position:absolute;top:10px;right:10px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--soft);opacity:.45;transition:opacity .18s var(--out),background-color .18s var(--out),color .18s var(--out)}
+.del svg,.danger-quiet svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tl .card:hover .del,.del:focus-visible{opacity:1}
+.del:hover{background:var(--red-wash);color:var(--red)}
+.tl .card:has(.del) > div:first-of-type{padding-right:34px}
+.danger-quiet{margin-top:28px;display:inline-flex;align-items:center;gap:8px;color:var(--red);border-color:color-mix(in srgb,var(--red) 30%,var(--line));background:none}
+.danger-quiet:hover{background:var(--red-wash)}
 .tl .card:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{border:1px solid var(--line);background:var(--sunk);border-radius:99px;min-height:44px;padding:0 16px;font-size:.88rem;font-weight:700;display:inline-flex;align-items:center;gap:8px}
